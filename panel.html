@@ -171,8 +171,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
         <div class="in"><input id="oW" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="چرا؟ (اختیاری)"><button type="button" id="oRand">یکی دیگه</button></div>
       </div>
       <div id="pMurBox" style="display:flex;flex-direction:column;gap:8px">
-        <label>کدوم پرونده؟</label><div class="chips" id="murCases"></div>
-        <p class="hint" id="murPrev"></p>
+        <label>سطح</label><div class="chips" id="murLv"></div>
+        <label>کدوم پرونده؟</label><div class="chips" id="murCases" style="max-height:190px;overflow:auto"></div>
+        <p class="hint" id="murPrev" style="line-height:1.7"></p>
+        <button type="button" id="murRand">یه پرونده‌ی دیگه</button>
       </div>
       <div id="pSeqBox" style="display:flex;flex-direction:column;gap:8px">
         <div class="in"><input id="sqQ" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="به چه ترتیبی؟ (مثلاً از کوچیک به بزرگ)"><button type="button" id="sqRand">یکی دیگه</button></div>
@@ -386,6 +388,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="mur.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -664,7 +667,7 @@ function prepMode(){
   if (M === 'prov'){ const s = pickOne(PROVERBS); P.g = {t: s, k: chars2w(s).length > 5 ? 2 : 1}; }
   if (M === 'tf'){ const q = pickOne(TFQ); P.g = {s: q.s, a: q.a, x: q.x, votes: {}}; }
   if (M === 'odd'){ const q = pickOne(ODDQ); P.g = {i: q.i.slice(), o: q.o, w: q.w}; }
-  if (M === 'mur'){ const last = P.g && P.g.ci; let ci = Math.floor(Math.random() * MURDERS.length); if (ci === last) ci = (ci + 1) % MURDERS.length; P.g = {ci}; }
+  if (M === 'mur'){ const o = P.g || {}, ml = o.ml ?? 1, all = murAll(), pool = all.map((m, k) => k).filter(k => all[k].lv === ml); let fr = pool.filter(k => !(P.murUsed || []).includes(all[k].t) && k !== o.ci); if (!fr.length) fr = pool.filter(k => k !== o.ci); if (!fr.length) fr = pool.length ? pool : [0]; P.g = {ml, ci: fr[Math.floor(Math.random() * fr.length)]}; }
   if (M === 'seq'){ const q = pickOne(SEQS); P.g = {q: q.q, i: q.i.slice()}; }
   if (M === 'abc') P.g = {l: pickOne(ABC_LETTERS), cat: pickOne(ABC_CATS)};
   if (M === 'mem'){ const n = (P.g && P.g.n) || 8; P.g = {n, items: shuffle(MEM_POOL).slice(0, n)}; }
@@ -716,7 +719,7 @@ function pubG(){
   if (M === 'feud') return {q: g.q, slots: (g.slots || []).map(s => s.open || ended ? {t: s.t, p: s.p, open: s.open} : {}), strikes: g.strikes, bank: g.bank, team: g.team, steal: !!g.steal, stealTeam: g.stealTeam};
   if (M === 'tug'){ const q = g.q || {}; return {ta: g.ta, tb: g.tb, pos: g.pos || 0, goal: g.goal, q: {k: q.k, s: q.s, o: q.o}, last: g.last || null}; }
   if (M === 'escape'){ const z = g.p || {}, as = g.asks || []; return {locks: (g.locks || []).map(l => l.team), cur: g.cur, room: g.room || '', intro: g.intro || '', n: as.length, last: as[as.length - 1] || '', p: {t: z.t, q: z.q, v: z.v, h: (z.h || []).slice(0, g.shown || 0)}, lastA: g.lastA || ''}; }
-  if (M === 'mur') return {t: g.t, s: g.s, p: g.p, c: ended ? g.c : g.c.slice(0, g.shown), total: g.c.length, k: ended ? g.k : -1, w: ended ? g.w : ''};
+  if (M === 'mur') return {lv: g.lv ?? 1, t: g.t, s: g.s, p: g.p, c: ended ? g.c : g.c.slice(0, g.shown), total: g.c.length, k: ended ? g.k : -1, w: ended ? g.w : ''};
   if (M === 'seq') return {q: g.q, i: g.sh, ord: ended ? g.i : null};
   if (M === 'abc') return {l: g.l, cat: g.cat};
   if (M === 'mem') return {it: ended ? g.items : g.hid ? g.rest : g.items, hid: !!g.hid, m: ended && g.hid ? g.items[g.m] : ''};
@@ -762,7 +765,10 @@ function renderG(){
     if (M === 'prov'){ $('pProvBox').hidden = false; const n = chars2w($('pvT').value).length; chipsOf($('pvK'), [1, 2, 3, 4, 5].filter(k => k < Math.max(2, n)).map(k => [k, fa(k)]), g.k || 1, k => { P.g.k = k; store.set('wg2', P); renderG(); }); }
     if (M === 'tf'){ $('pTfBox').hidden = false; chipsOf($('tA'), [[1, 'جواب: درست'], [0, 'جواب: غلط']], g.a ?? 1, v => { P.g.a = v; store.set('wg2', P); renderG(); }); }
     if (M === 'odd'){ $('pOddBox').hidden = false; chipsOf($('oO'), [0, 1, 2, 3].map(k => [k, fa(k + 1)]), g.o ?? 0, v => { P.g.o = v; store.set('wg2', P); renderG(); }); }
-    if (M === 'mur'){ $('pMurBox').hidden = false; chipsOf($('murCases'), MURDERS.map((m, k) => [k, m.t]), g.ci ?? 0, k => { P.g.ci = k; store.set('wg2', P); renderG(); }); const cs = MURDERS[g.ci ?? 0]; $('murPrev').textContent = cs.s + ' (قاتل: ' + cs.p[cs.k].n + ')'; }
+    if (M === 'mur'){ $('pMurBox').hidden = false; const all = murAll(), ml = g.ml ?? 1;
+      chipsOf($('murLv'), MUR_LV.map((n, k) => [k, n + ' (' + fa(all.filter(m => m.lv === k).length) + ')']), ml, v => { P.g.ml = v; prepMode(); send(); });
+      chipsOf($('murCases'), all.map((m, k) => [k, m]).filter(([k, m]) => m.lv === ml).map(([k, m]) => [k, ((P.murUsed || []).includes(m.t) ? '✓ ' : '') + m.t]), g.ci, k => { P.g.ci = k; store.set('wg2', P); renderG(); });
+      const cs = all[g.ci] || all[0]; $('murPrev').textContent = cs.s + ' (' + fa(cs.p.length) + ' مظنون، ' + fa(cs.c.length) + ' سرنخ · قاتل: ' + cs.p[cs.k].n + ')'; }
     if (M === 'seq') $('pSeqBox').hidden = false;
     if (M === 'abc') $('pAbcBox').hidden = false;
     if (M === 'mem'){ $('pMemBox').hidden = false; chipsOf($('memN'), [[6, '۶'], [8, '۸'], [10, '۱۰']], g.n || 8, n => { P.g.n = n; prepMode(); send(); }); $('memPrev').textContent = (g.items || []).join(' '); }
@@ -868,7 +874,7 @@ function winBy(i){
   else if (M === 'emo') finish([i], [50, 40, 30, 20][g.shown - 1] || 10);
   else if (M === 'prov') finish([i], Math.min(60, 20 + 10 * (g.w.length - g.shown)));
   else if (M === 'odd') finish([i], Math.max(10, Math.round(10 + 40 * frac)));
-  else if (M === 'mur') finish([i], [60, 50, 40, 30, 20][g.shown - 1] || 10);
+  else if (M === 'mur') finish([i], Math.max(10, (MUR_TOP[g.lv ?? 1] || 60) - 10 * (g.shown - 1)));
   else if (M === 'seq') finish([i], Math.max(10, Math.round(10 + 40 * frac)));
   else if (M === 'abc' || M === 'math') finish([i], Math.max(10, Math.round(10 + 30 * frac)));
   else if (M === 'mem') finish([i], 30);
@@ -903,6 +909,7 @@ $('gReveal').onclick = () => { P.reveal = true; send(); };
 [['gAdd', 60000], ['gSub', -60000], ['gAdd30', 30000]].forEach(([id, ms]) => $(id).onclick = () => addTime(ms));
 $('gPause').onclick = () => $('pause').onclick();
 $('gRand').onclick = () => prepMode() || send();
+$('murRand').onclick = () => prepMode() || send();
 $('murNext').onclick = () => { if (P.status === 'play' && P.g.shown < P.g.c.length){ P.g.shown++; send(); } };
 $('memHide').onclick = () => { if (P.status === 'play' && !P.g.hid){ P.g.hid = true; P.g.ans = P.g.items[P.g.m]; send(); } };
 $('qzReveal').onclick = () => {
@@ -948,7 +955,7 @@ $('gGo').onclick = () => {
   if (M === 'tf'){ const s = $('tS').value.trim(); if (!s){ $('gErr').textContent = 'جمله رو بنویس'; return; } g.s = s; g.x = $('tX').value.trim(); g.a = g.a ?? 1; g.votes = {}; g.rev = false; g.ans = g.a ? 'درست' : 'غلط'; }
   if (M === 'odd'){ const it = [0, 1, 2, 3].map(k => $('o' + k).value.trim()); if (it.some(x => !x)){ $('gErr').textContent = 'هر ۴ گزینه رو بنویس'; return; }
     const oddV = it[g.o ?? 0], sh = shuffle(it); g.i = sh; g.o = sh.indexOf(oddV); g.w = $('oW').value.trim(); g.ans = oddV; }
-  if (M === 'mur'){ const cs = MURDERS[g.ci ?? 0]; Object.assign(g, JSON.parse(JSON.stringify(cs))); g.shown = 1; g.ans = cs.p[cs.k].n; }
+  if (M === 'mur'){ const all = murAll(), cs = all[g.ci] || all[0]; Object.assign(g, JSON.parse(JSON.stringify(cs))); g.shown = 1; g.ans = cs.p[cs.k].n; P.murUsed = (P.murUsed || []).filter(x => x !== cs.t).concat(cs.t).slice(-160); }
   if (M === 'seq'){ const it = [0, 1, 2, 3].map(k => $('sq' + k).value.trim()); if (it.some(x => !x) || !$('sqQ').value.trim()){ $('gErr').textContent = 'سؤال و هر ۴ مورد لازمه'; return; }
     g.q = $('sqQ').value.trim(); g.i = it; let sh = shuffle(it); for (let k = 0; k < 6 && sh.join() === it.join(); k++) sh = shuffle(it); g.sh = sh; g.ans = it.join('، '); }
   if (M === 'abc'){ const l = $('abL').value.trim(), c = $('abC').value.trim(); if (!l || !c){ $('gErr').textContent = 'حرف و دسته لازمه'; return; } g.l = Array.from(l)[0]; g.cat = c; g.ans = ''; }

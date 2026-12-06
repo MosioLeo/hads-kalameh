@@ -954,6 +954,25 @@ const ESC_ROOMS = [
   {e: '🏰', n: 'قلعه‌ی جادو', i: 'جادوگرِ قلعه همه‌ی درها رو طلسم کرده. هر معما یه طلسم رو می‌شکنه.'}
 ];
 
+/* ---------- نسخه‌ی ۱۰: معمای قتل در سه سطح ---------- */
+const MUR_LV = ['آسون', 'متوسط', 'سخت'];
+const MUR_TOP = [40, 60, 80];
+let MUR_CACHE = null;
+function murAll(){
+  if (!MUR_CACHE){
+    const ex = typeof window !== 'undefined' && Array.isArray(window.MUR_CASES) ? window.MUR_CASES : [];
+    MUR_CACHE = MURDERS.map(m => Object.assign({lv: 1}, m)).concat(ex.filter(m => m && m.t && m.s && Array.isArray(m.p) && Array.isArray(m.c) && m.c.length && m.p[m.k] && [0, 1, 2].includes(m.lv)));
+  }
+  return MUR_CACHE;
+}
+/* معماهای داستانیِ دسته‌ی «قتل» از فایلِ بانک */
+(() => {
+  const ex = typeof window !== 'undefined' && Array.isArray(window.STORY_EXTRA) ? window.STORY_EXTRA : [];
+  let n = 0;
+  ex.forEach(s => { if (s && s.id && s.t && s.s && s.a && Array.isArray(s.h) && !STORY_BY[s.id]){ const o = Object.assign({}, s, {lv: 4}); STORIES.push(o); STORY_BY[o.id] = o; n++; } });
+  if (n){ STORY_LV.push('قتل'); ESC_MAP[1].push(4); ESC_MAP[2].push(4); }
+})();
+
 
 /* حرف خالی = '' ؛ علامت‌ها: c درست، p جابجا، a نیست، e خالی */
 function evaluate(g, s){
