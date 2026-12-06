@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کنترل پنل حدس کلمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: شبِ بازی خانوادگی، شاد و خوانا از دور
+   IDEA: تابلوی امتیاز یک مسابقه‌ی تلویزیونی
+   PICTURE: جدول خانه‌های حرف، بزرگ و وسط صفحه
+   COLOUR and TYPE: زمینه‌ی شب، سبز / زرد / خاکستری، وزیرمتن
+   LAYOUT: تلویزیون فقط جدول؛ گوشی یک ستون کنترل */
+:root{color-scheme:dark;--bg:#0E1117;--card:#171B24;--line:#2A303B;--ink:#F3F5F9;--mute:#A4ACBC;--acc:#F2C14E;--c:#2E9E57;--p:#E0A526;--a:#3A404C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 20px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.tile{display:flex;align-items:center;justify-content:center;border-radius:calc(var(--s)*.16);width:var(--s);height:var(--s);font-size:calc(var(--s)*.56);font-weight:900;border:3px solid var(--line);line-height:1}
+.tile.c{background:var(--c);border-color:var(--c);color:#fff}.tile.p{background:var(--p);border-color:var(--p);color:#1E1500}.tile.a{background:var(--a);border-color:var(--a);color:#E6E9EF}
+.tile.t{border-color:#8A93A8;background:#1A1F28}
+.flip{animation:flip .55s ease both}@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.pop{animation:pop .15s ease}@keyframes pop{50%{transform:scale(1.08)}}
+.grid{display:flex;flex-direction:column;gap:calc(var(--s)*.12)}.row{display:flex;gap:calc(var(--s)*.12)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C0533B;margin-inline-end:8px}.dot.on{background:#3CCB72}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#lock{position:fixed;inset:0;background:rgba(5,7,10,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+#lock form{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;text-align:center}
+#lock h2{margin:0;font-size:22px}
+#code{height:60px;border-radius:14px;border:2px solid var(--line);background:#0E1117;text-align:center;font-size:30px;font-weight:800;letter-spacing:.4em}
+#code:focus{border-color:var(--acc);outline:0}
+#codeErr{margin:0;min-height:1.4em;color:#FF8E7A;font-weight:700}
+.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+<div id="lock">
+  <form id="lockForm">
+    <h2>کنترل پنل</h2>
+    <label for="code">کد رو وارد کن</label>
+    <input id="code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" dir="ltr">
+    <p id="codeErr"></p>
+    <button class="pri" type="submit">ورود</button>
+  </form>
+</div>
+<style>
+#control{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ch h1{margin:0;font-size:28px;font-weight:900}
+.st{font-size:14px;color:var(--mute);display:flex;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:19px}
+label{font-weight:700;font-size:15px}
+.in{display:flex;gap:8px}
+.in input{flex:1;height:56px;border-radius:14px;border:2px solid var(--line);background:#0E1117;padding:0 16px;font-size:24px;font-weight:800;letter-spacing:.1em}
+.in input:focus{border-color:var(--acc);outline:0}
+.pri{background:var(--acc);color:#1A1300}
+.sec{background:#262C38}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns .wide{grid-column:1/-1}
+.danger{background:#3A1F1F;color:#FFB4A8}
+.hint{margin:0;color:var(--mute);font-size:14px}
+#msg{min-height:1.5em;margin:0;font-weight:700;color:var(--acc)}
+#mini{--s:min(46px,calc((100vw - 90px) / (var(--n) * 1.12)));align-self:center}
+.ans{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:15px}
+.ans b{color:var(--ink);font-size:18px;letter-spacing:.08em}
+.ans button{min-height:40px;padding:0 14px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;font-size:15px;background:#262C38;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#1A1300}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:300px;overflow-y:auto;padding:2px}
+.words button{min-height:52px;background:#0E1117;border:2px solid var(--line);font-size:19px;font-weight:800;padding:0 8px}
+.words button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.words small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+#ansTxt.big{font-size:26px;color:var(--acc)}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tracks button{min-height:52px;background:#0E1117;border:2px solid var(--line);font-size:15px;padding:0 10px}
+.tracks button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#vol{width:100%;accent-color:var(--acc);height:32px}
+</style>
+<section id="control" hidden>
+  <div class="ch">
+    <h1>کنترل پنل</h1>
+    <div class="st" id="cConn"><span class="dot"></span>در حال اتصال</div>
+  </div>
+
+  <form class="card" id="setup">
+    <h2>یه کلمه انتخاب کن</h2>
+    <div class="chips" id="cats" role="group" aria-label="دسته"></div>
+    <div class="chips" id="lens" role="group" aria-label="تعداد حرف"></div>
+    <div class="words" id="words"></div>
+    <button type="button" class="sec" id="rand">یه کلمه‌ی تصادفی بده</button>
+    <label for="secret">کلمه‌ی انتخاب‌شده (یا خودت بنویس، ۳ تا ۸ حرف)</label>
+    <div class="in">
+      <input id="secret" type="text" autocomplete="off" lang="fa" dir="rtl" required>
+      <button type="button" class="sec" id="eye" aria-label="پنهان کردن کلمه">پنهان</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="showCat"> اسم دسته رو روی تلویزیون نشون بده</label>
+    <p class="hint">خود کلمه روی تلویزیون نمیاد، فقط تعداد خونه‌ها.</p>
+    <button class="pri" type="submit">شروع بازی</button>
+  </form>
+
+  <div class="card" id="play" hidden>
+    <div class="ans"><span>جواب: <b id="ansTxt">••••••</b></span><button type="button" class="sec" id="ansEye">نمایش</button></div>
+    <div class="grid" id="mini" style="--n:6"></div>
+    <form id="guessForm" style="display:flex;flex-direction:column;gap:10px">
+      <label for="guess">حدسی که گفتن</label>
+      <div class="in">
+        <input id="guess" autocomplete="off" lang="fa" dir="rtl" enterkeyhint="send">
+        <button class="pri" type="submit">ثبت</button>
+      </div>
+    </form>
+    <p id="msg"></p>
+    <form id="hintForm" style="display:flex;flex-direction:column;gap:8px">
+      <label for="hint">راهنمایی روی تلویزیون (اختیاری)</label>
+      <div class="in">
+        <input id="hint" autocomplete="off" lang="fa" dir="rtl" style="font-size:18px;letter-spacing:0;font-weight:600" maxlength="80">
+        <button class="sec" type="submit">نشون بده</button>
+      </div>
+    </form>
+    <div class="btns">
+      <button type="button" class="sec" id="undo">حذف آخرین حدس</button>
+      <button type="button" class="sec" id="reveal">نمایش جواب روی تلویزیون</button>
+      <button type="button" class="danger wide" id="newGame">بازی جدید</button>
+    </div>
+  </div>
+
+  <div class="card" id="music">
+    <h2>موزیک روی تلویزیون</h2>
+    <p class="hint" id="nowPlay">چیزی پخش نمی‌شه</p>
+    <div class="tracks" id="tracks"></div>
+    <div class="btns">
+      <button type="button" class="pri" id="mRand">یه آهنگ تصادفی</button>
+      <button type="button" class="sec" id="mStop">توقف</button>
+    </div>
+    <label for="vol">صدا</label>
+    <input type="range" id="vol" min="0" max="100" value="70">
+    <label class="chk"><input type="checkbox" id="autoSfx" checked> موقع برد و باخت خودش آهنگ بزنه</label>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="common.js"></script>
+<script>
+{
+let sync = {publish(){}}, netUp = false, lastTv = 0;
+function showConn(){ const tv = Date.now() - lastTv < 20000; setConn($('cConn'), netUp, !netUp ? 'در حال اتصال…' : tv ? 'تلویزیون وصله' : 'وصل · منتظر تلویزیون'); }
+let cStarted = false, S = null, secret = [], showAns = true, confirmNew = 0, cat = Object.keys(WORDS)[0], wlen = 6, picked = '', pickedCat = '';
+function msg(t){ $('msg').textContent = t || ''; }
+function send(){
+  S.t = Date.now();
+  store.set('wg-state', S); store.set('wg-secret', secret.join(''));
+  sync.publish('state', S, true);
+  renderControl();
+}
+function renderControl(){
+  const playing = !!S && S.status !== 'idle';
+  $('setup').hidden = playing; $('play').hidden = !playing;
+  if (!playing) return;
+  drawGrid($('mini'), S);
+  $('ansTxt').textContent = showAns ? secret.join('') : '•'.repeat(S.len); $('ansTxt').className = showAns ? 'big' : '';
+  if (document.activeElement !== $('hint')) $('hint').value = S.hint || '';
+  $('ansEye').textContent = showAns ? 'پنهان' : 'نمایش';
+  const over = S.status !== 'play';
+  $('guess').disabled = over; $('guessForm').querySelector('button').disabled = over;
+  $('reveal').disabled = !!S.answer;
+  $('undo').disabled = !S.rows.length;
+  $('newGame').textContent = confirmNew ? 'مطمئنی؟ دوباره بزن' : 'بازی جدید';
+}
+function lenOf(w){ return chars(w).length; }
+function renderPicker(){
+  const cats = $('cats'); cats.textContent = '';
+  [...Object.keys(WORDS), 'همه'].forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('aria-pressed', c === cat); b.onclick = () => { cat = c; renderPicker(); }; cats.appendChild(b); });
+  const lens = $('lens'); lens.textContent = '';
+  [0,4,5,6,7,8].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n ? fa(n) + ' حرفی' : 'هر تعداد'; b.setAttribute('aria-pressed', n === wlen); b.onclick = () => { wlen = n; renderPicker(); }; lens.appendChild(b); });
+  const box = $('words'); box.textContent = '';
+  const list = pool();
+  if (!list.length){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'تو این دسته کلمه‌ای با این تعداد حرف نیست.'; box.appendChild(p); return; }
+  list.forEach(([w, c]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = w;
+    const sm = document.createElement('small'); sm.textContent = fa(lenOf(w)) + ' حرف' + (cat === 'همه' ? ' · ' + c : ''); b.appendChild(sm);
+    b.setAttribute('aria-pressed', w === picked); b.onclick = () => pick(w, c); box.appendChild(b);
+  });
+}
+function pool(){
+  const out = [];
+  Object.keys(WORDS).forEach(c => { if (cat !== 'همه' && c !== cat) return; WORDS[c].forEach(w => { const n = lenOf(w); if (n >= 3 && n <= 8 && (!wlen || n === wlen)) out.push([w, c]); }); });
+  return out;
+}
+function pick(w, c){ picked = w; pickedCat = c; $('secret').value = w; $('secret').setCustomValidity(''); renderPicker(); }
+function renderMusic(){
+  const box = $('tracks'); box.textContent = '';
+  const cur = S && S.mus && S.mus.i >= 0 && Date.now() - S.mus.k < 20000 ? S.mus.i : -1;
+  TUNES.forEach((tn, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tn.n; b.setAttribute('aria-pressed', i === cur); b.onclick = () => playOnTv(i); box.appendChild(b); });
+  $('nowPlay').textContent = cur >= 0 ? 'روی تلویزیون: ' + TUNES[cur].n : 'چیزی پخش نمی‌شه';
+}
+function ensureS(){ if (!S) S = {v: 1, id: Math.random().toString(36).slice(2), len: 6, rows: [], typing: '', status: 'idle', answer: null, hint: '', t: 0}; }
+function playOnTv(i){ ensureS(); S.mus = {i, k: Date.now()}; S.vol = $('vol').value / 100; send(); renderMusic(); }
+function startControl(){
+  if (cStarted) return; cStarted = true;
+  const saved = clean(store.get('wg-state')), sec = store.get('wg-secret');
+  if (saved && sec){ S = saved; secret = chars(sec); }
+  renderControl(); renderPicker(); renderMusic();
+  { const sv = store.get('wg-vol'), sa = store.get('wg-auto'); if (sv != null) $('vol').value = sv; if (sa != null) $('autoSfx').checked = sa; }
+  $('mRand').onclick = () => playOnTv(Math.floor(Math.random() * TUNES.length));
+  $('mStop').onclick = () => { ensureS(); S.mus = {i: -1, k: Date.now()}; send(); renderMusic(); };
+  let vt = 0;
+  $('vol').addEventListener('input', () => { store.set('wg-vol', +$('vol').value); ensureS(); S.vol = $('vol').value / 100; clearTimeout(vt); vt = setTimeout(send, 120); });
+  $('autoSfx').addEventListener('change', () => store.set('wg-auto', $('autoSfx').checked));
+  sync = connectSync((sub, d) => { if (sub === 'tv' && d && d.at) lastTv = Date.now(); }, up => { netUp = up; showConn(); });
+  setInterval(showConn, 4000);
+  $('eye').onclick = () => { const i = $('secret'); const h = i.type === 'password'; i.type = h ? 'text' : 'password'; $('eye').textContent = h ? 'پنهان' : 'نمایش'; };
+  $('rand').onclick = () => { const l = pool(); if (!l.length) return; const [w, c] = l[Math.floor(Math.random() * l.length)]; pick(w, c); };
+  $('secret').addEventListener('input', () => { if ($('secret').value !== picked){ picked = ''; pickedCat = ''; renderPicker(); } });
+  $('hintForm').addEventListener('submit', e => { e.preventDefault(); if (!S) return; S.hint = $('hint').value.trim().slice(0, 80); $('hint').blur(); msg(S.hint ? 'راهنما روی تلویزیون رفت.' : 'راهنما پاک شد.'); send(); });
+  $('ansEye').onclick = () => { showAns = !showAns; renderControl(); };
+  $('setup').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = chars($('secret').value);
+    if (w.length < 3 || w.length > 8){ $('secret').setCustomValidity('کلمه باید ۳ تا ۸ حرف باشه'); $('secret').reportValidity(); return; }
+    secret = w; showAns = true; confirmNew = 0;
+    const hint = $('showCat').checked && pickedCat && picked === $('secret').value ? 'دسته: ' + pickedCat : '';
+    S = {v: 1, id: Math.random().toString(36).slice(2), len: w.length, rows: [], typing: '', status: 'play', answer: null, hint, t: 0};
+    $('secret').value = ''; picked = ''; renderPicker(); msg(''); send(); $('guess').focus();
+  });
+  $('secret').addEventListener('input', () => $('secret').setCustomValidity(''));
+  let typeTimer = 0;
+  $('guess').addEventListener('input', () => {
+    if (!S || S.status !== 'play') return;
+    S.typing = chars($('guess').value).slice(0, S.len).join('');
+    clearTimeout(typeTimer); typeTimer = setTimeout(send, 60);
+  });
+  $('guessForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!S || S.status !== 'play') return;
+    const g = chars($('guess').value);
+    if (g.length !== S.len){ msg('حدس باید ' + fa(S.len) + ' حرف باشه، این ' + fa(g.length) + ' حرفه.'); return; }
+    const m = evaluate(g, secret);
+    S.rows.push({l: g, m}); S.typing = ''; $('guess').value = '';
+    if (m.every(x => x === 'c')){ S.status = 'won'; S.answer = secret.join(''); msg('درست حدس زدن!'); if ($('autoSfx').checked){ S.mus = {i: 2, k: Date.now()}; S.vol = $('vol').value / 100; } }
+    else if (S.rows.length >= MAX){ S.status = 'lost'; S.answer = secret.join(''); msg('فرصت‌ها تموم شد.'); if ($('autoSfx').checked){ S.mus = {i: 1, k: Date.now()}; S.vol = $('vol').value / 100; } }
+    else msg('');
+    send(); renderMusic();
+  });
+  $('undo').onclick = () => {
+    if (!S || !S.rows.length) return;
+    S.rows.pop(); S.status = 'play'; S.answer = null; msg('آخرین حدس حذف شد.'); send();
+  };
+  $('reveal').onclick = () => { if (!S) return; S.answer = secret.join(''); send(); };
+  $('newGame').onclick = () => {
+    if (!confirmNew){ confirmNew = setTimeout(() => { confirmNew = 0; renderControl(); }, 3000); renderControl(); return; }
+    clearTimeout(confirmNew); confirmNew = 0;
+    S = {v: 1, id: Math.random().toString(36).slice(2), len: S ? S.len : 6, rows: [], typing: '', status: 'idle', answer: null, hint: '', t: 0};
+    secret = []; msg(''); send(); $('secret').focus();
+  };
+}
+
+
+const CODE = '1205';
+function enter(){ $('lock').hidden = true; $('control').hidden = false; startControl(); }
+if (store.get('wg-pin') === CODE) enter(); else $('code').focus();
+$('lockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('code').value.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  if (v !== CODE){ $('codeErr').textContent = 'کد اشتباهه'; $('code').value = ''; const f = $('lockForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); return; }
+  store.set('wg-pin', CODE); enter();
+});
+}
+</script>
+</body>
+</html>
