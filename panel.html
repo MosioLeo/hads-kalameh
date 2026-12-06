@@ -657,6 +657,7 @@ const LEN = {hang: [4, 8], scr: [4, 7], mime: [3, 9], q20: [3, 9]};
 const WB = ['hang', 'scr', 'mime', 'q20'];
 const chars2w = s => s.trim().split(/\s+/).filter(Boolean);
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const showPressed = el => { const pr = el.querySelector('[aria-pressed="true"]'); if (pr) el.scrollTop = Math.max(0, pr.offsetTop - el.offsetTop - 50); };
 function prepMode(){
   const M = P.mode; P.status = 'ready'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
   const cat = (P.g && P.g.pc) || 'همه';
@@ -768,7 +769,8 @@ function renderG(){
     if (M === 'mur'){ $('pMurBox').hidden = false; const all = murAll(), ml = g.ml ?? 1;
       chipsOf($('murLv'), MUR_LV.map((n, k) => [k, n + ' (' + fa(all.filter(m => m.lv === k).length) + ')']), ml, v => { P.g.ml = v; prepMode(); send(); });
       chipsOf($('murCases'), all.map((m, k) => [k, m]).filter(([k, m]) => m.lv === ml).map(([k, m]) => [k, ((P.murUsed || []).includes(m.t) ? '✓ ' : '') + m.t]), g.ci, k => { P.g.ci = k; store.set('wg2', P); renderG(); });
-      const cs = all[g.ci] || all[0]; $('murPrev').textContent = cs.s + ' (' + fa(cs.p.length) + ' مظنون، ' + fa(cs.c.length) + ' سرنخ · قاتل: ' + cs.p[cs.k].n + ')'; }
+      showPressed($('murCases'));
+      const cs = all[g.ci] || all[0]; $('murPrev').textContent = '«' + cs.t + '» ' + cs.s + ' (' + fa(cs.p.length) + ' مظنون، ' + fa(cs.c.length) + ' سرنخ · قاتل: ' + cs.p[cs.k].n + ')'; }
     if (M === 'seq') $('pSeqBox').hidden = false;
     if (M === 'abc') $('pAbcBox').hidden = false;
     if (M === 'mem'){ $('pMemBox').hidden = false; chipsOf($('memN'), [[6, '۶'], [8, '۸'], [10, '۱۰']], g.n || 8, n => { P.g.n = n; prepMode(); send(); }); $('memPrev').textContent = (g.items || []).join(' '); }
@@ -783,7 +785,7 @@ function renderG(){
       chipsOf($('syLv'), [['all', 'همه'], ...STORY_LV.map((n, k) => [k, n])], g.sl ?? 'all', v => { P.g.sl = v; prepMode(); send(); });
       const pz = STORY_BY[g.sid] || {}, box = $('syPrev'); box.textContent = '';
       [['', pz.t, 'font-weight:900;color:var(--acc)'], ['', pz.s, ''], ['جواب: ', pz.a, 'font-weight:900;color:#5BE08A'], ['راهنماها: ', (pz.h || []).join(' · '), 'color:var(--mute);font-size:14px']].forEach(([lb, tx, st]) => { if (!tx) return; const d = document.createElement('div'); d.textContent = lb + tx; d.style.cssText = st; box.appendChild(d); });
-      chipsOf($('syList'), storyPool(g.sl ?? 'all').map(s => [s.id, ((P.syUsed || []).includes(s.id) ? '✓ ' : '') + s.t]), g.sid, id => { P.g.sid = id; store.set('wg2', P); renderG(); }); }
+      chipsOf($('syList'), storyPool(g.sl ?? 'all').map(s => [s.id, ((P.syUsed || []).includes(s.id) ? '✓ ' : '') + s.t]), g.sid, id => { P.g.sid = id; store.set('wg2', P); renderG(); }); showPressed($('syList')); }
     if (M === 'tmime'){ $('pTmBox').hidden = false; ensureTeams();
       chipsOf($('tmTeams'), P.teams.map((t, k) => [k, t.n]), P.tcur, k => { P.tcur = k; P.g.team = k; P.g.perf = -1; send(); });
       chipsOf($('tmPerf'), [[-1, 'هر کسی'], ...teamMembers(P.tcur).map(([pl, i]) => [i, pl.n])], g.perf ?? -1, v => { P.g.perf = v; send(); });
