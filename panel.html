@@ -108,6 +108,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="in"><input id="durIn" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" dir="ltr" aria-label="دقیقه" style="max-width:120px;text-align:center"><span style="align-self:center;color:var(--mute)">دقیقه (دلخواه)</span></div>
   </section>
 
+  <section class="card" id="cTeams" hidden>
+    <h2>تیم‌ها</h2>
+    <label>چند تا تیم؟</label><div class="chips" id="tCount"></div>
+    <div id="tList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <label>کی توی کدوم تیمه؟</label>
+    <div id="tMembers" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="btns"><button type="button" id="tShuffle">تقسیم تصادفی</button><button type="button" class="danger" id="tReset">صفر کردن امتیاز تیم‌ها</button></div>
+  </section>
+
   <!-- بازی‌های دیگه -->
   <section class="card" id="cG" hidden>
     <h2 id="gTitle"></h2>
@@ -186,6 +195,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
         <div class="btns"><input id="qz0" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="گزینه‌ی ۱"><input id="qz1" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="گزینه‌ی ۲"><input id="qz2" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="گزینه‌ی ۳"><input id="qz3" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="گزینه‌ی ۴"></div>
         <label>جواب درست کدومه؟ (تلویزیون گزینه‌ها رو قاطی می‌کنه)</label><div class="chips" id="qzA"></div>
       </div>
+      <div id="pLgBox" style="display:flex;flex-direction:column;gap:8px">
+        <label>نوع معما</label><div class="chips" id="lgCat"></div>
+        <label>سختی</label><div class="chips" id="lgLv"></div>
+        <div id="lgPrev" style="padding:10px 12px;border-radius:12px;background:#0E1117;border:2px solid var(--line);line-height:1.7"></div>
+        <button type="button" id="lgRand">یه معمای دیگه</button>
+      </div>
+      <div id="pTmBox" style="display:flex;flex-direction:column;gap:8px">
+        <label>نوبت کدوم تیمه؟</label><div class="chips" id="tmTeams"></div>
+        <label>کی اجرا می‌کنه؟</label><div class="chips" id="tmPerf"></div>
+        <label>سبک</label><div class="chips" id="tmStyle"></div>
+        <label>دسته‌ی کلمه‌ها</label><div class="chips" id="tmCat"></div>
+        <p class="hint">کلمه فقط روی همین گوشی دیده می‌شه. هر کلمه‌ای که تیم درست بگه ۱۰ امتیاز داره.</p>
+      </div>
+      <div id="pFdBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="in"><div id="fdPrevQ" style="flex:1;font-weight:800;align-self:center"></div><button type="button" id="fdRand">یه سؤال دیگه</button></div>
+        <div class="hint" id="fdPrevA"></div>
+        <label>کدوم تیم شروع کنه؟</label><div class="chips" id="fdTeam"></div>
+        <p class="hint">تیم نوبت جواب می‌ده؛ جواب درست رو بزن تا روی تلویزیون باز بشه. سه تا خطا که بشه، تیم بعدی یه جواب برای دزدیدن کل امتیاز داره.</p>
+      </div>
+      <div id="pTgBox" style="display:flex;flex-direction:column;gap:8px">
+        <label>تیم سمت راست</label><div class="chips" id="tgA"></div>
+        <label>تیم سمت چپ</label><div class="chips" id="tgB"></div>
+        <label>نوع سؤال</label><div class="chips" id="tgSrc"></div>
+        <label>چند قدم تا برد؟</label><div class="chips" id="tgGoal"></div>
+      </div>
+      <div id="pEsBox" style="display:flex;flex-direction:column;gap:8px">
+        <label>سختی معماها</label><div class="chips" id="esLv"></div>
+        <label>چند تا قفل؟</label><div class="chips" id="esN"></div>
+        <p class="hint">هر قفل یه معمای تصویریه. اولین تیمی که جواب درست بده، قفل به اسمش باز می‌شه و ۲۵ امتیاز می‌گیره.</p>
+      </div>
       <label class="chk" id="gShowCatWrap"><input type="checkbox" id="gShowCat"> اسم دسته روی تلویزیون</label>
       <p class="hint" id="gErr" style="color:#FF8E7A"></p>
       <button type="button" class="pri goBtn" id="gGo" style="min-height:58px;font-size:20px">شروع</button>
@@ -209,6 +248,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <div id="qBox" style="display:flex;flex-direction:column;gap:8px"><label id="qCount"></label>
         <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="ok" id="qY">بله</button><button type="button" class="danger" id="qN">نه</button><button type="button" id="qM">نمی‌شه گفت</button></div>
         <button type="button" id="qUndo">پاک کردن آخری</button></div>
+      <div id="lgBox" class="btns"><button type="button" id="lgNext" class="wide">راهنمای بعدی</button></div>
+      <div id="tmBox" style="display:flex;flex-direction:column;gap:10px">
+        <div id="tmWordP" style="font-size:34px;font-weight:900;text-align:center;padding:14px;border-radius:16px;background:#0E1117;border:2px solid var(--acc);color:var(--acc)"></div>
+        <div class="btns"><button type="button" class="ok" id="tmOk" style="min-height:72px;font-size:22px">درست گفتن ✓</button><button type="button" id="tmSkip" style="min-height:72px;font-size:20px">رد کن</button></div>
+        <p class="hint" id="tmStat" style="text-align:center"></p>
+        <button type="button" class="danger" id="tmEnd">پایان نوبت</button>
+      </div>
+      <div id="fdBox" style="display:flex;flex-direction:column;gap:8px">
+        <p class="hint" id="fdStat" style="font-weight:800"></p>
+        <div id="fdAns" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="btns"><button type="button" class="danger" id="fdX" style="min-height:58px;font-size:20px">غلط ✕</button><button type="button" id="fdNoSteal">دزدی نشد</button></div>
+        <button type="button" id="fdEnd">پایان دور (امتیاز به تیم نوبت)</button>
+      </div>
+      <div id="tgBox" style="display:flex;flex-direction:column;gap:8px">
+        <div id="tgQP" style="font-weight:800;font-size:18px;line-height:1.6"></div>
+        <div class="hint" id="tgAP" style="color:var(--acc);font-weight:800;font-size:16px"></div>
+        <div class="btns"><button type="button" class="ok" id="tgWinA" style="min-height:64px"></button><button type="button" class="ok" id="tgWinB" style="min-height:64px"></button></div>
+        <div class="btns"><button type="button" id="tgSkip">سؤال بعدی (هیچ‌کدوم)</button><button type="button" class="danger" id="tgEnd">پایان بازی</button></div>
+      </div>
+      <div id="esBox" style="display:flex;flex-direction:column;gap:8px">
+        <div id="esQP" style="font-weight:800;line-height:1.6"></div>
+        <div class="hint" id="esAP" style="color:var(--acc);font-weight:800;font-size:16px"></div>
+        <label>کدوم تیم حلش کرد؟</label><div class="chips" id="esWin"></div>
+        <div class="btns"><button type="button" id="esHint">راهنما روی تلویزیون</button><button type="button" id="esSkip">یه معمای دیگه</button></div>
+        <button type="button" class="danger" id="esEnd">پایان بازی</button>
+      </div>
       <div id="murBox" class="btns"><button type="button" id="murNext" class="wide">سرنخ بعدی</button></div>
       <div id="memBox" class="btns"><button type="button" id="memHide" class="wide">حالا یکی رو غیب کن</button></div>
       <div id="qzBox" style="display:flex;flex-direction:column;gap:8px"><label>رأی هر نفر</label><div id="qzVotes" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -218,7 +283,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <div id="tBox" style="display:flex;flex-direction:column;gap:8px"><label>رأی هر نفر</label><div id="tVotes" style="display:flex;flex-direction:column;gap:6px"></div>
         <button type="button" class="ok" id="tReveal">نمایش جواب</button></div>
       <div id="gWinWrap"><label id="gWinLabel">کی درست گفت؟</label><div class="chips" id="gWin"></div></div>
-      <div class="btns"><button type="button" id="gReveal">جواب روی تلویزیون</button><button type="button" class="danger" id="gLose">کسی نگفت</button></div>
+      <div class="btns" id="gRevWrap"><button type="button" id="gReveal">جواب روی تلویزیون</button><button type="button" class="danger" id="gLose">کسی نگفت</button></div>
     </div>
     <div id="gDone" style="display:flex;flex-direction:column;gap:10px">
       <p id="gResult" style="margin:0;font-weight:800;color:var(--acc);text-align:center"></p>
@@ -321,7 +386,7 @@ function remNow(){ return P.run ? Math.max(0, P.deadline - Date.now()) : P.rem; 
 function publicState(){
   const ended = P.status === 'won' || P.status === 'lost';
   const ans = P.mode === 'word' ? P.secret.join('') : (P.g && P.g.ans) || '';
-  return { v: 2, id: P.id, mode: P.mode || 'word', g: P.mode === 'word' ? null : pubG(), len: P.secret.length || (P.players[P.cur] ? P.players[P.cur].lv : 4), players: P.players, cur: P.phase === 'setup' ? -1 : P.cur,
+  return { v: 2, id: P.id, mode: P.mode || 'word', g: P.mode === 'word' ? null : pubG(), teams: TEAM_MODES.includes(P.mode) && Array.isArray(P.teams) ? P.teams.map((t, k) => ({n: t.n, c: t.c, s: t.s, m: P.players.filter((pl, i) => (P.pteam || [])[i] === k).map(pl => pl.n)})) : [], tcur: P.tcur || 0, len: P.secret.length || (P.players[P.cur] ? P.players[P.cur].lv : 4), players: P.players, cur: P.phase === 'setup' ? -1 : P.cur,
     rows: P.mode === 'word' ? P.rows : [], status: P.status, reason: P.reason, answer: ended || P.reveal ? ans : null, hint: P.hint,
     timer: { rem: remNow(), run: P.run, tot: P.tot || ROUND() }, last: P.last, mus: P.mus, vol: P.vol, bg: P.bg, bgv: P.bgv ?? .4, ping: P.ping, t: Date.now() };
 }
@@ -343,7 +408,7 @@ setInterval(() => {
   const r = remNow();
   $('clock').textContent = mmss(r); $('clock').className = r <= 20000 ? 'low' : '';
   if ($('gClock')) { $('gClock').textContent = mmss(r); $('gClock').className = 'clk' + (r <= 20000 ? ' low' : ''); }
-  if (P.run && r <= 0){ if ((P.mode || 'word') === 'word') endRound(false, 'time'); else finish([], 0, 'time'); }
+  if (P.run && r <= 0){ if ((P.mode || 'word') === 'word') endRound(false, 'time'); else if (TEAM_MODES.includes(P.mode)) teamTimeUp(); else finish([], 0, 'time'); }
 }, 250);
 setInterval(() => { if (P.run && P.status === 'play') sync.publish('state', publicState(), true); }, 5000);
 
@@ -368,7 +433,7 @@ function renderPlayers(){
     const inp = document.createElement('input'); inp.value = p.n; inp.lang = 'fa'; inp.dir = 'rtl'; inp.maxLength = 24; inp.setAttribute('aria-label', 'اسم بازیکن ' + fa(i + 1));
     inp.oninput = () => { p.n = inp.value.trim() || 'بازیکن ' + fa(i + 1); store.set('wg2', P); };
     const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', 'حذف'); del.disabled = P.players.length <= 1;
-    del.onclick = () => { P.players.splice(i, 1); if (P.cur >= P.players.length) P.cur = 0; store.set('wg2', P); renderPlayers(); };
+    del.onclick = () => { if (Array.isArray(P.pteam)) P.pteam.splice(i, 1); P.players.splice(i, 1); if (P.cur >= P.players.length) P.cur = 0; store.set('wg2', P); renderPlayers(); };
     row.append(inp, del); box.appendChild(row);
   });
 }
@@ -429,6 +494,8 @@ function render(){
   $('cTime').hidden = $('cMode').hidden || P.status === 'won' || P.status === 'lost';
   if (!$('cMode').hidden) renderModes();
   if (!$('cTime').hidden) renderDur();
+  $('cTeams').hidden = !(TEAM_MODES.includes(M) && P.phase !== 'setup' && !playingNow);
+  if (!$('cTeams').hidden) renderTeams();
   if (!$('cG').hidden) renderG();
   $('cScores').hidden = P.phase === 'setup';
   if (P.phase === 'setup') renderPlayers();
@@ -554,7 +621,8 @@ const TURN = ['word', 'hang', 'mime'];
 const curP = () => P.players[P.cur];
 function renderModes(){
   const box = $('modes'); box.textContent = '';
-  MODES.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', (P.mode || 'word') === m.id);
+  MODES.forEach((m, mi) => { if (m.team && !(MODES[mi - 1] || {}).team){ const h = document.createElement('div'); h.textContent = 'بازی‌های تیمی'; h.style.cssText = 'grid-column:1/-1;font-weight:900;color:var(--acc);margin-top:6px'; box.appendChild(h); }
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', (P.mode || 'word') === m.id);
     const t = document.createElement('b'); t.textContent = m.n; const sm = document.createElement('small'); sm.textContent = m.d; b.append(t, sm);
     b.onclick = () => { if (P.status === 'play') return; P.mode = m.id; P.phase = 'pick'; P.status = 'ready'; P.rows = []; P.hint = ''; P.reveal = false; P.last = null; P.run = false; P.rem = ROUND(); P.tot = ROUND();
       if (m.id === 'word') pickWord(curP() ? curP().lv : 4); else prepMode(); send(); };
@@ -586,6 +654,12 @@ function prepMode(){
   if (M === 'mem'){ const n = (P.g && P.g.n) || 8; P.g = {n, items: shuffle(MEM_POOL).slice(0, n)}; }
   if (M === 'math'){ const lv = P.g && P.g.lv != null ? P.g.lv : 1; const q = mathQ(lv); P.g = {lv, e: q.e, a: q.a}; }
   if (M === 'quiz'){ const q = pickOne(QUIZ); P.g = {q: q.q, o: q.o.slice(), c: 0}; }
+  if (M === 'logic'){ const o = P.g || {}, lc = o.lc || 'all', lv = o.lv != null ? o.lv : 1; P.g = {lc, lv, p: logicGen(lc, lv, o.p && o.p.id)}; }
+  if (TEAM_MODES.includes(M)) ensureTeams();
+  if (M === 'tmime'){ const o = P.g || {}; P.g = {team: P.tcur, perf: -1, style: o.style || 'act', pc: o.pc || 'همه'}; }
+  if (M === 'feud'){ const last = P.g && P.g.qi; let qi = Math.floor(Math.random() * FEUD.length); if (qi === last) qi = (qi + 1) % FEUD.length; P.g = {qi, team: P.tcur}; }
+  if (M === 'tug'){ const o = P.g || {}; let ta = o.ta != null && o.ta < P.teams.length ? o.ta : 0, tb = o.tb != null && o.tb < P.teams.length && o.tb !== ta ? o.tb : (ta + 1) % P.teams.length; P.g = {ta, tb, src: o.src || 'mix', goal: o.goal || 5}; }
+  if (M === 'escape'){ const o = P.g || {}; P.g = {lv: o.lv != null ? o.lv : 1, nl: o.nl || 4}; }
   if (M === 'img') P.g = {imgId: P.g && P.g.imgId && M === 'img' ? P.g.imgId : '', ans: P.g && P.g.ans || '', level: 0};
   fillPrep();
 }
@@ -605,7 +679,7 @@ function fillPrep(){
 }
 function pubG(){
   const g = P.g || {}, M = P.mode, ended = P.status === 'won' || P.status === 'lost', live = P.status === 'play' || ended;
-  if (!live) return {};
+  if (!live){ if (M === 'tmime' || M === 'feud') return {team: g.team ?? P.tcur}; if (M === 'tug') return {ta: g.ta, tb: g.tb, pos: 0, goal: g.goal}; return {}; }
   if (M === 'hang') return {slots: g.word.map(ch => ended || g.guessed.includes(ch) ? ch : ''), wrong: g.wrong, lives: g.lives, max: 7};
   if (M === 'scr') return {letters: ended ? [] : g.letters, fixed: ended ? g.word : g.fixed};
   if (M === 'rid') return {hints: ended ? g.h : g.h.slice(0, g.shown), total: g.h.length};
@@ -619,6 +693,11 @@ function pubG(){
   if (M === 'tf'){ const v = Object.entries(g.votes).filter(([i]) => P.players[i]);
     return {s: g.s, n: v.length, rev: g.rev ? {a: g.a, x: g.x || '', yes: v.filter(([, x]) => x === 1).map(([i]) => P.players[i].n), no: v.filter(([, x]) => x === 0).map(([i]) => P.players[i].n)} : null}; }
   if (M === 'odd') return {i: g.i, o: ended ? g.o : -1, w: ended ? g.w || '' : ''};
+  if (M === 'logic'){ const z = g.p || {}; return {t: z.t, cat: z.cat, q: z.q, v: z.v, h: (z.h || []).slice(0, g.shown || 0), total: 3, a: ended || P.reveal ? z.a : null, x: ended ? z.x : null, solved: ended}; }
+  if (M === 'tmime') return {team: g.team, perf: g.perf >= 0 && P.players[g.perf] ? P.players[g.perf].n : '', style: g.style, ok: g.ok || [], skip: g.skip || 0};
+  if (M === 'feud') return {q: g.q, slots: (g.slots || []).map(s => s.open || ended ? {t: s.t, p: s.p, open: s.open} : {}), strikes: g.strikes, bank: g.bank, team: g.team, steal: !!g.steal, stealTeam: g.stealTeam};
+  if (M === 'tug'){ const q = g.q || {}; return {ta: g.ta, tb: g.tb, pos: g.pos || 0, goal: g.goal, q: {k: q.k, s: q.s, o: q.o}, last: g.last || null}; }
+  if (M === 'escape'){ const z = g.p || {}; return {locks: (g.locks || []).map(l => l.team), cur: g.cur, p: {t: z.t, q: z.q, v: z.v, h: (z.h || []).slice(0, g.shown || 0)}, lastA: g.lastA || ''}; }
   if (M === 'mur') return {t: g.t, s: g.s, p: g.p, c: ended ? g.c : g.c.slice(0, g.shown), total: g.c.length, k: ended ? g.k : -1, w: ended ? g.w : ''};
   if (M === 'seq') return {q: g.q, i: g.sh, ord: ended ? g.i : null};
   if (M === 'abc') return {l: g.l, cat: g.cat};
@@ -650,7 +729,7 @@ function renderG(){
   $('gWhoWrap').hidden = !TURN.includes(M) || live || ended;
   chipsOf($('gWho'), P.players.map((p, i) => [i, p.n]), P.cur, i => { P.cur = i; send(); });
   $('gPrep').hidden = live || ended; $('gPlay').hidden = !live; $('gDone').hidden = !ended;
-  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox', 'pEmoBox', 'pProvBox', 'pTfBox', 'pOddBox', 'pMurBox', 'pSeqBox', 'pAbcBox', 'pMemBox', 'pMathBox', 'pQuizBox'].forEach(id => $(id).hidden = true);
+  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox', 'pEmoBox', 'pProvBox', 'pTfBox', 'pOddBox', 'pMurBox', 'pSeqBox', 'pAbcBox', 'pMemBox', 'pMathBox', 'pQuizBox', 'pLgBox', 'pTmBox', 'pFdBox', 'pTgBox', 'pEsBox'].forEach(id => $(id).hidden = true);
   if (!live && !ended){
     if (WB.includes(M)){
       $('pWordBox').hidden = false; $('pMimeBox').hidden = M !== 'mime';
@@ -671,13 +750,34 @@ function renderG(){
     if (M === 'mem'){ $('pMemBox').hidden = false; chipsOf($('memN'), [[6, '۶'], [8, '۸'], [10, '۱۰']], g.n || 8, n => { P.g.n = n; prepMode(); send(); }); $('memPrev').textContent = (g.items || []).join(' '); }
     if (M === 'math'){ $('pMathBox').hidden = false; chipsOf($('mathLv'), [[0, 'آسون'], [1, 'متوسط'], [2, 'سخت']], g.lv ?? 1, v => { P.g.lv = v; prepMode(); send(); }); $('mathPrev').textContent = fa(g.e || '') + ' = ' + fa(g.a ?? ''); }
     if (M === 'quiz'){ $('pQuizBox').hidden = false; chipsOf($('qzA'), [0, 1, 2, 3].map(k => [k, fa(k + 1)]), g.c ?? 0, v => { P.g.c = v; store.set('wg2', P); renderG(); }); }
+    if (M === 'logic'){ $('pLgBox').hidden = false;
+      chipsOf($('lgCat'), LG_CATS, g.lc || 'all', v => { P.g.lc = v; prepMode(); send(); });
+      chipsOf($('lgLv'), LV_N.map((n, k) => [k, n]), g.lv ?? 1, v => { P.g.lv = v; prepMode(); send(); });
+      const pz = g.p || {}, box = $('lgPrev'); box.textContent = '';
+      [['', pz.t, 'font-weight:900;color:var(--acc)'], ['', pz.q, ''], ['جواب: ', pz.a, 'font-weight:900;color:#5BE08A'], ['', pz.x, 'color:var(--mute);font-size:14px']].forEach(([lb, tx, st]) => { if (!tx) return; const d = document.createElement('div'); d.textContent = lb + tx; d.style.cssText = st; box.appendChild(d); }); }
+    if (M === 'tmime'){ $('pTmBox').hidden = false; ensureTeams();
+      chipsOf($('tmTeams'), P.teams.map((t, k) => [k, t.n]), P.tcur, k => { P.tcur = k; P.g.team = k; P.g.perf = -1; send(); });
+      chipsOf($('tmPerf'), [[-1, 'هر کسی'], ...teamMembers(P.tcur).map(([pl, i]) => [i, pl.n])], g.perf ?? -1, v => { P.g.perf = v; send(); });
+      chipsOf($('tmStyle'), [['act', 'پانتومیم (بدون حرف)'], ['talk', 'توضیح با حرف']], g.style || 'act', v => { P.g.style = v; send(); });
+      chipsOf($('tmCat'), [['همه', 'همه'], ...Object.keys(WORDS).map(c => [c, c])], g.pc || 'همه', v => { P.g.pc = v; store.set('wg2', P); renderG(); }); }
+    if (M === 'feud'){ $('pFdBox').hidden = false; ensureTeams(); const f = FEUD[g.qi ?? 0];
+      $('fdPrevQ').textContent = f.q; $('fdPrevA').textContent = f.a.map(([t, s]) => t + ' (' + fa(s) + ')').join('، ');
+      chipsOf($('fdTeam'), P.teams.map((t, k) => [k, t.n]), P.tcur, k => { P.tcur = k; P.g.team = k; send(); }); }
+    if (M === 'tug'){ $('pTgBox').hidden = false; ensureTeams();
+      chipsOf($('tgA'), P.teams.map((t, k) => [k, t.n]), g.ta, k => { P.g.ta = k; if (P.g.tb === k) P.g.tb = (k + 1) % P.teams.length; send(); });
+      chipsOf($('tgB'), P.teams.map((t, k) => [k, t.n]).filter(([k]) => k !== g.ta), g.tb, k => { P.g.tb = k; send(); });
+      chipsOf($('tgSrc'), [['mix', 'قاطی'], ['math', 'حساب سریع'], ['quiz', 'چهارگزینه‌ای'], ['tf', 'درست یا غلط'], ['scr', 'کلمه‌ی به‌هم‌ریخته']], g.src || 'mix', v => { P.g.src = v; send(); });
+      chipsOf($('tgGoal'), [[3, '۳'], [5, '۵'], [7, '۷']], g.goal || 5, v => { P.g.goal = v; send(); }); }
+    if (M === 'escape'){ $('pEsBox').hidden = false; ensureTeams();
+      chipsOf($('esLv'), LV_N.map((n, k) => [k, n]), g.lv ?? 1, v => { P.g.lv = v; send(); });
+      chipsOf($('esN'), [[3, '۳'], [4, '۴'], [5, '۵']], g.nl || 4, v => { P.g.nl = v; send(); }); }
     $('gShowCatWrap').hidden = !WB.includes(M);
   }
   if (live){
     $('gAns').textContent = M === 'num' ? fa(g.a) + ' ' + (g.u || '') : (g.ans || '') + (M === 'odd' && g.w ? ' · ' + g.w : '');
     $('gTabooShow').textContent = M === 'mime' && g.taboo ? 'ممنوع: ' + g.taboo : '';
     $('gPause').textContent = P.run ? 'توقف زمان' : 'ادامه‌ی زمان';
-    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox', 'qBox', 'eBox', 'pvBox', 'tBox', 'murBox', 'memBox', 'qzBox'].forEach(id => $(id).hidden = true);
+    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox', 'qBox', 'eBox', 'pvBox', 'tBox', 'murBox', 'memBox', 'qzBox', 'lgBox', 'tmBox', 'fdBox', 'tgBox', 'esBox'].forEach(id => $(id).hidden = true);
     if (M === 'hang'){ $('hBox').hidden = false; const kb = $('hKeys'); kb.textContent = '';
       FA_KEYS.forEach(ch => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; const used = g.guessed.includes(ch) || g.wrong.includes(ch);
         if (used) b.className = g.guessed.includes(ch) ? 'hit' : 'miss'; b.disabled = used; b.onclick = () => hangLetter(ch); kb.appendChild(b); }); }
@@ -702,8 +802,25 @@ function renderG(){
       P.players.forEach((p, i) => { const r = document.createElement('div'); r.className = 'ng'; const sp = document.createElement('span'); sp.textContent = p.n; const ch = document.createElement('div'); ch.className = 'chips';
         chipsOf(ch, g.o.map((o, k) => [k, fa(k + 1)]), g.votes[i] ?? -1, v => { if (P.g.votes[i] === v) delete P.g.votes[i]; else P.g.votes[i] = v; send(); }); r.append(sp, ch); box.appendChild(r); });
       $('gAns').textContent = fa(g.a + 1) + '. ' + g.o[g.a]; }
+    const TM = TEAM_MODES.includes(M); $('gRevWrap').hidden = TM;
+    if (M === 'logic'){ $('lgBox').hidden = false; $('lgNext').disabled = g.shown >= 3; $('lgNext').textContent = 'راهنمای بعدی (' + fa(g.shown) + ' از ۳)'; $('gAns').textContent = g.p.a; $('gTabooShow').textContent = g.p.x || ''; }
+    if (M === 'tmime'){ $('tmBox').hidden = false; $('gAns').textContent = (P.teams[g.team] || {}).n || ''; $('tmWordP').textContent = (g.deck || [])[g.i] || '';
+      $('tmStat').textContent = 'درست: ' + fa(g.ok.length) + ' · رد: ' + fa(g.skip); }
+    if (M === 'feud'){ $('fdBox').hidden = false; $('gAns').textContent = g.q;
+      $('fdStat').textContent = g.steal ? 'نوبت دزدی ' + P.teams[g.stealTeam].n + ': اگه جوابش توی لیست بود بزنش، وگرنه «دزدی نشد».' : 'نوبت ' + P.teams[g.team].n + ' · خطا: ' + fa(g.strikes) + ' از ۳ · امتیاز این دور: ' + fa(g.bank);
+      const box = $('fdAns'); box.textContent = '';
+      g.slots.forEach((s, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = fa(k + 1) + '. ' + s.t + ' — ' + fa(s.p); b.disabled = s.open; if (s.open) b.className = 'ok'; b.onclick = () => fdOpen(k); box.appendChild(b); });
+      $('fdX').disabled = g.steal; $('fdNoSteal').hidden = !g.steal; $('fdEnd').hidden = g.steal; }
+    if (M === 'tug'){ $('tgBox').hidden = false; const q = g.q || {};
+      $('gAns').textContent = P.teams[g.ta].n + ' ' + fa(Math.max(0, g.pos)) + ' · ' + P.teams[g.tb].n + ' ' + fa(Math.max(0, -g.pos)) + ' (تا ' + fa(g.goal) + ')';
+      $('tgQP').textContent = q.s + (q.o ? ' — ' + q.o.map((o, k) => fa(k + 1) + '. ' + o).join('  ') : ''); $('tgQP').style.direction = q.k === 'math' ? 'ltr' : '';
+      $('tgAP').textContent = 'جواب: ' + q.a; $('tgWinA').textContent = P.teams[g.ta].n + ' درست گفت'; $('tgWinB').textContent = P.teams[g.tb].n + ' درست گفت'; }
+    if (M === 'escape'){ $('esBox').hidden = false; const pz = g.p;
+      $('gAns').textContent = 'قفل ' + fa(g.cur + 1) + ' از ' + fa(g.locks.length);
+      $('esQP').textContent = pz.t + ': ' + pz.q; $('esAP').textContent = 'جواب: ' + pz.a + (pz.x ? ' — ' + pz.x : '');
+      chipsOf($('esWin'), P.teams.map((t, k) => [k, t.n]), -1, k => escSolve(k)); $('esHint').disabled = g.shown >= 3; }
     const winList = M === 'mime' ? P.players.map((p, i) => [i, p.n]).filter(([i]) => i !== P.cur) : P.players.map((p, i) => [i, p.n]);
-    $('gWinWrap').hidden = M === 'num' || M === 'hang' || M === 'tf' || M === 'quiz';
+    $('gWinWrap').hidden = M === 'num' || M === 'hang' || M === 'tf' || M === 'quiz' || TM;
     $('gWinLabel').textContent = M === 'mime' ? 'کی حدس زد؟ (به اجراکننده و حدس‌زننده امتیاز می‌رسه)' : 'کی زودتر درست گفت؟';
     chipsOf($('gWin'), winList, -1, i => winBy(i));
     $('gReveal').disabled = P.reveal;
@@ -726,6 +843,7 @@ function winBy(i){
   else if (M === 'seq') finish([i], Math.max(10, Math.round(10 + 40 * frac)));
   else if (M === 'abc' || M === 'math') finish([i], Math.max(10, Math.round(10 + 30 * frac)));
   else if (M === 'mem') finish([i], 30);
+  else if (M === 'logic') finish([i], [60, 45, 30, 15][g.shown] || 15);
 }
 function hangLetter(ch){
   const g = P.g; if (P.status !== 'play' || g.guessed.includes(ch) || g.wrong.includes(ch)) return;
@@ -775,7 +893,7 @@ $('tReveal').onclick = () => {
 };
 $('rRand').onclick = () => prepMode() || send();
 $('nRand').onclick = () => prepMode() || send();
-$('gNext').onclick = () => { if (TURN.includes(P.mode)) P.cur = (P.cur + 1) % P.players.length; P.rem = ROUND(); P.tot = ROUND(); P.run = false; prepMode(); send(); };
+$('gNext').onclick = () => { if (TURN.includes(P.mode)) P.cur = (P.cur + 1) % P.players.length; if ((P.mode === 'tmime' || P.mode === 'feud') && P.teams && P.teams.length) P.tcur = ((P.tcur || 0) + 1) % P.teams.length; P.rem = ROUND(); P.tot = ROUND(); P.run = false; prepMode(); send(); };
 $('gGo').onclick = () => {
   const M = P.mode, g = P.g || {}; $('gErr').textContent = '';
   if (WB.includes(M)){
@@ -801,9 +919,15 @@ $('gGo').onclick = () => {
   if (M === 'math'){ if (g.e == null){ const q = mathQ(g.lv ?? 1); g.e = q.e; g.a = q.a; } g.ans = fa(g.a); }
   if (M === 'quiz'){ const o = [0, 1, 2, 3].map(k => $('qz' + k).value.trim()), q = $('qzQ').value.trim(); if (!q || o.some(x => !x)){ $('gErr').textContent = 'سؤال و هر ۴ گزینه لازمه'; return; }
     const right = o[g.c ?? 0], sh = shuffle(o); g.q = q; g.o = sh; g.a = sh.indexOf(right); g.votes = {}; g.rev = false; g.ans = right; }
+  if (M === 'logic'){ if (!g.p) g.p = logicGen(g.lc || 'all', g.lv ?? 1); g.shown = 0; g.ans = g.p.a; }
+  if (M === 'tmime'){ ensureTeams(); g.team = P.tcur; g.deck = teamDeck(g.pc); g.i = 0; g.ok = []; g.skip = 0; g.ans = ''; }
+  if (M === 'feud'){ ensureTeams(); const f = FEUD[g.qi ?? 0]; g.q = f.q; g.slots = f.a.map(([t, s]) => ({t, p: s, open: false})); g.strikes = 0; g.bank = 0; g.team = P.tcur; g.steal = false; g.stealTeam = (P.tcur + 1) % P.teams.length; g.ans = ''; }
+  if (M === 'tug'){ ensureTeams(); if (g.ta === g.tb){ $('gErr').textContent = 'دو تا تیم متفاوت انتخاب کن'; return; } g.pos = 0; g.q = tugQ(g.src); g.last = null; g.ans = ''; }
+  if (M === 'escape'){ ensureTeams(); g.locks = Array.from({length: g.nl || 4}, () => ({team: -1})); g.cur = 0; g.p = escGen(g.lv ?? 1); g.shown = 0; g.lastA = ''; g.ans = ''; }
   if (M === 'img'){ if (!curImg || curImg.id !== g.imgId){ $('gErr').textContent = 'اول یه عکس انتخاب کن'; return; } g.ans = $('iAns').value.trim(); g.level = 0; sync.publish('img', curImg, true); }
   P.g = g; P.status = 'play'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
   P.rem = ROUND(); P.tot = ROUND(); P.run = true; P.deadline = Date.now() + P.rem;
+  if (M === 'feud'){ P.run = false; }
   if ($('autoSfx').checked){ P.mus = {i: 0, k: Date.now()}; P.vol = $('vol').value / 100; }
   send();
 };
@@ -824,6 +948,93 @@ $('iFile').addEventListener('change', async () => {
 ['gWord', 'rA', 'rH0', 'rH1', 'rH2', 'rH3', 'nQIn', 'nAIn', 'nUIn', 'iAns', 'gTaboo'].forEach(id => $(id).addEventListener('input', () => {
   const g = P.g || {}; if (id === 'gWord'){ const w = chars($(id).value); if (w.join('') !== (g.word || []).join('')){ g.word = w; g.cat = ''; $('gWordInfo').textContent = fa(w.length) + ' حرف · کلمه‌ی دستی'; } }
   if (id === 'iAns') g.ans = $(id).value; if (id === 'gTaboo') g.taboo = $(id).value; P.g = g; store.set('wg2', P); }));
+
+/* ---------- تیم‌ها ---------- */
+function ensureTeams(){
+  if (!Array.isArray(P.teams) || !P.teams.length) P.teams = [0, 1].map(k => ({n: TEAM_NAMES[k], c: k, s: 0}));
+  if (!Array.isArray(P.pteam)) P.pteam = [];
+  P.players.forEach((pl, i) => { if (!(P.pteam[i] >= 0 && P.pteam[i] < P.teams.length)) P.pteam[i] = i % P.teams.length; });
+  P.pteam.length = P.players.length;
+  if (!(P.tcur >= 0 && P.tcur < P.teams.length)) P.tcur = 0;
+}
+const teamMembers = k => P.players.map((pl, i) => [pl, i]).filter(([pl, i]) => P.pteam[i] === k);
+function renderTeams(){
+  ensureTeams();
+  chipsOf($('tCount'), [[2, '۲'], [3, '۳'], [4, '۴']], P.teams.length, n => { while (P.teams.length < n){ const k = P.teams.length; P.teams.push({n: TEAM_NAMES[k], c: k, s: 0}); } P.teams.length = n; P.pteam = P.pteam.map((t, i) => t < n ? t : i % n); if (P.tcur >= n) P.tcur = 0; prepMode(); send(); });
+  const tl = $('tList'); tl.textContent = '';
+  P.teams.forEach((t, k) => { const r = document.createElement('div'); r.className = 'ng';
+    const dot = document.createElement('i'); dot.style.cssText = 'width:18px;height:18px;border-radius:50%;flex:none;background:' + TEAM_COLORS[t.c];
+    const inp = document.createElement('input'); inp.className = 'tin'; inp.value = t.n; inp.maxLength = 20; inp.lang = 'fa'; inp.dir = 'rtl'; inp.setAttribute('aria-label', 'اسم تیم ' + fa(k + 1)); inp.onchange = () => { t.n = inp.value.trim() || TEAM_NAMES[k]; send(); };
+    const mk = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; return b; };
+    const sc = document.createElement('b'); sc.textContent = fa(t.s); sc.style.minWidth = '2.4em'; sc.style.textAlign = 'center';
+    r.append(dot, inp, mk('−۱۰', () => { t.s -= 10; send(); }), sc, mk('+۱۰', () => { t.s += 10; send(); })); tl.appendChild(r); });
+  const tm = $('tMembers'); tm.textContent = '';
+  P.players.forEach((pl, i) => { const r = document.createElement('div'); r.className = 'ng'; r.style.flexWrap = 'wrap'; const sp = document.createElement('span'); sp.textContent = pl.n; const ch = document.createElement('div'); ch.className = 'chips';
+    chipsOf(ch, P.teams.map((t, k) => [k, t.n]), P.pteam[i], k => { P.pteam[i] = k; send(); }); r.append(sp, ch); tm.appendChild(r); });
+}
+$('tShuffle').onclick = () => { ensureTeams(); shuffle(P.players.map((pl, i) => i)).forEach((pi, k) => P.pteam[pi] = k % P.teams.length); send(); };
+$('tReset').onclick = () => {
+  if (!confirm.tr){ confirm.tr = setTimeout(() => { confirm.tr = 0; $('tReset').textContent = 'صفر کردن امتیاز تیم‌ها'; }, 3000); $('tReset').textContent = 'مطمئنی؟ دوباره بزن'; return; }
+  clearTimeout(confirm.tr); confirm.tr = 0; $('tReset').textContent = 'صفر کردن امتیاز تیم‌ها'; ensureTeams(); P.teams.forEach(t => t.s = 0); send();
+};
+function teamFinish(k, pts, reason){
+  P.rem = remNow(); P.run = false; P.reason = reason || '';
+  const t = P.teams && P.teams[k];
+  if (t && pts > 0){ t.s += pts; P.status = 'won'; P.last = {who: t.n, pts, up: false}; } else { P.status = 'lost'; P.last = null; }
+  if ($('autoSfx').checked){ P.mus = {i: t && pts > 0 ? 2 : (reason === 'time' ? 8 : 1), k: Date.now()}; P.vol = $('vol').value / 100; }
+  send();
+}
+function teamTimeUp(){
+  const g = P.g || {};
+  if (P.mode === 'tmime') return teamFinish(g.team, (g.ok || []).length * 10, 'time');
+  if (P.mode === 'tug') return tugEnd('time');
+  if (P.mode === 'escape') return escFinish('time');
+  P.rem = 0; P.run = false; send();
+}
+$('tmOk').onclick = () => { const g = P.g; if (P.status !== 'play') return; g.ok.push(g.deck[g.i]); g.i++; if (g.i >= g.deck.length){ g.deck = teamDeck(g.pc); g.i = 0; } ping(true); send(); };
+$('tmSkip').onclick = () => { const g = P.g; if (P.status !== 'play') return; g.skip++; g.i++; if (g.i >= g.deck.length){ g.deck = teamDeck(g.pc); g.i = 0; } send(); };
+$('tmEnd').onclick = () => { if (P.status === 'play') teamFinish(P.g.team, P.g.ok.length * 10, ''); };
+function fdOpen(k){
+  const g = P.g; if (P.status !== 'play' || g.slots[k].open) return;
+  g.slots[k].open = true; g.bank += g.slots[k].p; ping(true);
+  if (g.steal) return teamFinish(g.stealTeam, g.bank, '');
+  if (g.slots.every(s => s.open)) return teamFinish(g.team, g.bank, '');
+  send();
+}
+$('fdX').onclick = () => { const g = P.g; if (P.status !== 'play' || g.steal) return; g.strikes++; ping(false); if (g.strikes >= 3) g.steal = true; send(); };
+$('fdNoSteal').onclick = () => { const g = P.g; if (P.status === 'play' && g.steal) teamFinish(g.team, g.bank, ''); };
+$('fdEnd').onclick = () => { const g = P.g; if (P.status === 'play') teamFinish(g.team, g.bank, ''); };
+function tugPoint(d){
+  const g = P.g; if (P.status !== 'play') return;
+  g.pos += d; g.last = {a: g.q.a, t: d > 0 ? g.ta : g.tb}; ping(true);
+  if (Math.abs(g.pos) >= g.goal) return teamFinish(d > 0 ? g.ta : g.tb, 50, '');
+  g.q = tugQ(g.src); send();
+}
+function tugEnd(reason){ const g = P.g; teamFinish(g.pos > 0 ? g.ta : g.pos < 0 ? g.tb : -1, g.pos ? 30 : 0, reason); }
+$('tgEnd').onclick = () => { if (P.status === 'play') tugEnd(''); };
+$('tgWinA').onclick = () => tugPoint(1);
+$('tgWinB').onclick = () => tugPoint(-1);
+$('tgSkip').onclick = () => { const g = P.g; if (P.status !== 'play') return; g.last = {a: g.q.a, t: -1}; g.q = tugQ(g.src); send(); };
+function escGen(lv){ return logicGen(pickOne(['fruit', 'seq', 'tri', 'match', 'count']), lv); }
+function escSolve(k){
+  const g = P.g; if (P.status !== 'play' || !P.teams[k]) return;
+  g.locks[g.cur].team = k; P.teams[k].s += 25; g.lastA = g.p.a; g.cur++; ping(true);
+  if (g.cur >= g.locks.length) return escFinish('');
+  g.p = escGen(g.lv); g.shown = 0; send();
+}
+function escFinish(reason){
+  const g = P.g, cnt = P.teams.map((t, j) => g.locks.filter(l => l.team === j).length), top = Math.max(...cnt), best = cnt.indexOf(top);
+  P.rem = remNow(); P.run = false; P.reason = reason || '';
+  if (top > 0){ P.status = 'won'; P.last = {who: P.teams[best].n, pts: top * 25, up: false}; } else { P.status = 'lost'; P.last = null; }
+  if ($('autoSfx').checked){ P.mus = {i: top > 0 ? 2 : (reason === 'time' ? 8 : 1), k: Date.now()}; P.vol = $('vol').value / 100; }
+  send();
+}
+$('esEnd').onclick = () => { if (P.status === 'play') escFinish(''); };
+$('esHint').onclick = () => { const g = P.g; if (P.status === 'play' && g.shown < 3){ g.shown++; send(); } };
+$('esSkip').onclick = () => { const g = P.g; if (P.status === 'play'){ g.p = escGen(g.lv); g.shown = 0; send(); } };
+$('lgNext').onclick = () => { const g = P.g; if (P.status === 'play' && g.shown < 3){ g.shown++; send(); } };
+$('lgRand').onclick = () => { prepMode(); send(); };
+$('fdRand').onclick = () => { prepMode(); send(); };
 
 /* ---------- موزیک ---------- */
 function renderMusic(){
