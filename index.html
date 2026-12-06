@@ -49,10 +49,35 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:40px;p
 #tvNow{position:fixed;bottom:14px;right:20px;color:var(--mute);font-size:clamp(13px,1.1vw,22px)}
 #fsBtn{position:fixed;bottom:12px;left:12px;background:var(--card);color:var(--mute);opacity:.3;font-size:14px}
 #fsBtn:hover,#fsBtn:focus-visible{opacity:1}
+body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 20% 25%,rgba(242,193,78,.13),transparent 70%),radial-gradient(45% 40% at 80% 70%,rgba(64,120,255,.14),transparent 70%),radial-gradient(30% 30% at 60% 15%,rgba(46,158,87,.10),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(4deg)}100%{transform:translate(-4%,3%) rotate(-3deg)}}
+.beam{position:fixed;top:-30vh;width:22vw;height:160vh;background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 70%);filter:blur(10px);z-index:-1;transform-origin:top center;animation:sweep 9s ease-in-out infinite alternate;pointer-events:none}
+.beam.b2{left:auto;right:8vw;animation-duration:11s;animation-delay:-4s}.beam.b1{left:8vw}
+@keyframes sweep{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0}
+#flash.good{animation:flashG 1.2s ease}#flash.bad{animation:flashB 1.2s ease}
+@keyframes flashG{0%{opacity:0;background:radial-gradient(circle,rgba(91,224,138,.35),transparent 70%)}20%{opacity:1;background:radial-gradient(circle,rgba(91,224,138,.35),transparent 70%)}100%{opacity:0;background:radial-gradient(circle,rgba(91,224,138,.35),transparent 70%)}}
+@keyframes flashB{0%{opacity:0;box-shadow:inset 0 0 0 0 rgba(255,70,70,.0)}20%{opacity:1;box-shadow:inset 0 0 18vw 2vw rgba(255,60,60,.45)}100%{opacity:0;box-shadow:inset 0 0 18vw 2vw rgba(255,60,60,0)}}
+#banner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;pointer-events:none}
+#banner div{padding:.5em 1.6em;border-radius:28px;background:rgba(14,17,23,.92);border:3px solid var(--acc);font-size:clamp(34px,5vw,100px);font-weight:900;color:var(--acc);box-shadow:0 0 80px rgba(242,193,78,.35);animation:bannerIn 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes bannerIn{0%{transform:scale(.3) rotate(-6deg);opacity:0}15%{transform:scale(1.08) rotate(1deg);opacity:1}25%{transform:scale(1) rotate(0)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+.shake{animation:shk .5s}@keyframes shk{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+.tile.win{animation:hop .7s ease both}@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-28%) scale(1.08);box-shadow:0 0 40px rgba(91,224,138,.7)}}
+.note.in{animation:noteIn .6s .5s both}@keyframes noteIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+#tvMsg.pop,#tvHint.pop{animation:msgPop .6s cubic-bezier(.2,.9,.3,1.3)}@keyframes msgPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+#tvMsg.win{text-shadow:0 0 30px rgba(91,224,138,.6)}
+.pl{transition:transform .6s cubic-bezier(.2,.8,.2,1),background .4s}
+.pl.bump .sc{animation:bump .9s}@keyframes bump{30%{transform:scale(1.5);color:#5BE08A}}
+#timer{position:relative;--pct:100%;background:conic-gradient(var(--tc,var(--acc)) var(--pct),rgba(255,255,255,.07) 0) border-box;border:6px solid transparent;background-clip:padding-box,border-box}
+#timer::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--card);z-index:-1}
+#timer.low{--tc:#FF6A55}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="beam b1"></div><div class="beam b2"></div>
+<canvas id="fx"></canvas><div id="flash"></div><div id="banner" hidden></div>
 <section id="tv">
   <div class="tvh">
     <h1>حدس کلمه</h1>
@@ -93,21 +118,66 @@ function tick(){
   const rem = running ? deadline - Date.now() : frozen;
   const el = $('timer'); el.textContent = mmss(rem);
   el.className = !tvS || tvS.status !== 'play' ? 'off' : (rem <= 20000 ? 'low' : '');
+  const tot = tvS ? tvS.timer.tot : 120000; el.style.setProperty('--pct', Math.max(0, Math.min(100, rem / tot * 100)) + '%');
 }
 setInterval(tick, 250);
 function needSound(){ const c = audioCtx(); if (!c || c.state !== 'running') $('tvSound').hidden = false; }
 function showNow(S){ const on = S.bg && S.bg.i >= 0; $('tvNow').hidden = !on; $('tvNow').textContent = on ? 'موزیک: ' + BG[S.bg.i].n : ''; }
+let prevScores = null;
 function drawBoard(S){
-  const b = $('board'); b.textContent = '';
+  const b = $('board');
+  const before = {}; [...b.children].forEach(el => before[el.dataset.i] = el.getBoundingClientRect().top);
+  b.textContent = '';
   const list = S.players.map((p, i) => ({...p, i})).sort((a, c) => c.s - a.s);
   list.forEach((p, k) => {
-    const r = document.createElement('div'); r.className = 'pl' + (p.i === S.cur ? ' cur' : '');
+    const r = document.createElement('div'); r.className = 'pl' + (p.i === S.cur ? ' cur' : ''); r.dataset.i = p.i;
+    if (prevScores && prevScores[p.i] != null && prevScores[p.i] !== p.s) r.classList.add('bump');
     const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = fa(k + 1);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.n;
     const lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = p.done ? 'قهرمان' : fa(p.lv) + ' حرفی';
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fa(p.s);
     r.append(rk, nm, lv, sc); b.appendChild(r);
   });
+  [...b.children].forEach(el => { const t0 = before[el.dataset.i]; if (t0 == null) return; const dy = t0 - el.getBoundingClientRect().top; if (!dy) return;
+    el.style.transition = 'none'; el.style.transform = 'translateY(' + dy + 'px)'; requestAnimationFrame(() => { el.style.transition = ''; el.style.transform = ''; }); });
+  prevScores = S.players.map(p => p.s);
+}
+/* ---------- افکت‌های تصویری ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function banner(text){ const b = $('banner'); b.textContent = ''; const d = document.createElement('div'); d.textContent = text; b.appendChild(d); b.hidden = false; clearTimeout(banner.t); banner.t = setTimeout(() => b.hidden = true, 2500); }
+function flash(kind){ const f = $('flash'); f.className = ''; void f.offsetWidth; f.className = kind; }
+function pop(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function confetti(n){
+  if (reduce) return;
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  const cols = ['#F2C14E', '#5BE08A', '#4FB3FF', '#FF7A59', '#FFFFFF', '#C58BFF'];
+  for (let i = 0; i < n; i++) parts.push({ x: cv.width * (.2 + Math.random() * .6), y: cv.height * .45, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 8) * devicePixelRatio,
+    w: (6 + Math.random() * 8) * devicePixelRatio, h: (10 + Math.random() * 14) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], life: 0 });
+  if (!raf) raf = requestAnimationFrame(stepFx);
+}
+function stepFx(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life < 260 && p.y < cv.height + 50);
+  parts.forEach(p => { p.life++; p.vy += .55 * devicePixelRatio; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - p.life / 260); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
+  raf = parts.length ? requestAnimationFrame(stepFx) : 0;
+}
+function effects(prev, S){
+  if (!prev) return;
+  const p = S.players[S.cur];
+  if (S.status === 'play' && prev.status !== 'play' && p) banner('نوبت ' + p.n + '!');
+  if (S.status === 'ready' && (prev.status !== 'ready' || prev.cur !== S.cur) && p) banner('آماده باش ' + p.n);
+  if (S.rows.length > prev.rows.length && S.status === 'play'){
+    const last = S.rows[S.rows.length - 1].m;
+    if (!last.some(x => x === 'c' || x === 'p')) setTimeout(() => { const r = $('tvGrid').children[S.rows.length - 1]; if (r){ r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); } }, 700);
+  }
+  if (S.status === 'won' && prev.status !== 'won'){
+    const r = $('tvGrid').children[S.rows.length - 1];
+    if (r) setTimeout(() => [...r.querySelectorAll('.tile')].forEach((t, i) => { t.style.animationDelay = (i * 90) + 'ms'; t.classList.remove('flip'); t.classList.add('win'); }), 800);
+    setTimeout(() => { flash('good'); confetti(220); }, 900); setTimeout(() => confetti(120), 1700);
+  }
+  if (S.status === 'lost' && prev.status !== 'lost'){ flash('bad'); const g = $('tvGrid'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
 }
 function tvApply(d){
   const S = clean(d); if (!S) return;
@@ -124,9 +194,11 @@ function tvApply(d){
   if (tvS && S.vol !== tvS.vol) setVol('fx', S.vol);
   if (tvS && S.bgv !== tvS.bgv) setVol('bg', S.bgv);
   showNow(S);
+  const prevS = tvS;
   tvS = S;
   running = S.timer.run && S.status === 'play'; frozen = S.timer.rem; deadline = Date.now() + S.timer.rem;
   drawGrid($('tvGrid'), S, flipFrom, true);
+  if (flipFrom != null) [...$('tvGrid').children].slice(flipFrom).forEach(r => r.querySelector('.note').classList.add('in'));
   drawBoard(S);
   const p = S.players[S.cur];
   $('turn').textContent = p ? 'نوبت ' + p.n + ' · ' + fa(S.len) + ' حرفی' : 'منتظر شروع…';
@@ -137,6 +209,9 @@ function tvApply(d){
   else if (S.status === 'play'){ m.textContent = S.answer ? 'جواب: ' + S.answer : ''; if (S.answer) m.className = 'lose'; }
   else if (S.status === 'ready') m.textContent = p ? 'آماده باش ' + p.n + '!' : '';
   else m.textContent = '';
+  if (prevS && (prevS.status !== S.status || prevS.rows.length !== S.rows.length || (prevS.last && prevS.last.pts) !== (S.last && S.last.pts))) pop(m);
+  if (prevS && S.hint && S.hint !== prevS.hint) pop($('tvHint'));
+  effects(prevS, S);
   $('tvHint').hidden = !S.hint || S.status === 'idle';
   $('tvHint').textContent = !S.hint ? '' : (S.hint.startsWith('دسته:') ? S.hint : 'راهنما: ' + S.hint);
   tick();

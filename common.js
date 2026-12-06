@@ -11,78 +11,98 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
 
-/* ---------- صدا: دو کانال جدا — پس‌زمینه (تکرار) و افکت (یک‌بار) ---------- */
+/* ---------- صدا: موزیک و افکت به سبک مسابقه‌های تلویزیونی ---------- */
+/* هر نت: «میدی:ضرب» ؛ ۰ یعنی سکوت. انواع صدا: موج‌های ساده، pad (دو اره‌ای کوک‌شده)، click (های‌هت/تیک)، snare */
 const FX = [
- {n:'دلقک بازیگوش', bpm:170, v:[
-  {w:'square', g:.09, r:2, s:'72:1 74:.5 76:.5 72:1 67:1 69:.5 71:.5 72:.5 74:.5 76:2 77:1 76:.5 74:.5 72:1 69:1 67:.5 69:.5 71:.5 74:.5 72:2'},
-  {w:'triangle', g:.22, r:2, s:'48:1 55:1 48:1 55:1 53:1 57:1 48:1 55:1 53:1 60:1 50:1 57:1 43:1 50:1 48:2'}]},
- {n:'شیپور باخت', bpm:66, v:[
-  {w:'sawtooth', g:.16, lp:1400, r:1, s:'67:1 66:1 65:1 64:4', vib:1}]},
- {n:'تشویق برنده', bpm:140, v:[
-  {w:'square', g:.09, r:1, s:'60:.33 64:.33 67:.34 72:1 67:.5 72:.5 0:.25 76:.25 79:3'},
-  {w:'triangle', g:.22, r:1, s:'48:.33 52:.33 55:.34 48:1 55:1 0:.25 48:.25 43:1 48:2'}]},
- {n:'فنرهای جهنده', bpm:150, v:[
-  {w:'sine', g:.22, sl:24, r:4, s:'48:.5 0:.25 53:.5 0:.25 45:.5 0:.5 50:.75 0:.75'},
-  {w:'triangle', g:.18, r:4, s:'36:.5 0:1 31:.5 0:2'}]},
- {n:'تیک‌تاک استرس', bpm:132, v:[
-  {w:'click', g:.5, r:12, s:'90:1 78:1'},
-  {w:'sine', g:.25, r:6, s:'33:.25 0:1.75 33:.25 0:.75 34:.25 0:.75'}]},
- {n:'اردک دستپاچه', bpm:180, v:[
-  {w:'square', g:.08, sl:-6, st:.6, r:3, s:'64:.5 64:.5 0:.5 62:.25 62:.25 64:.5 67:.5 0:.5 60:.5 60:.25 62:.25 64:.5 62:.5 60:1'},
-  {w:'triangle', g:.2, r:3, s:'36:1 43:1 36:1 43:1 41:1 43:1'}]},
- {n:'فیل رقاص', bpm:150, v:[
-  {w:'sawtooth', g:.14, lp:700, r:2, s:'43:2 47:1 50:2 47:1 48:2 45:1 41:3 43:2 47:1 50:2 53:1 52:2 48:1 43:3'},
-  {w:'triangle', g:.12, r:2, s:'0:1 67:.5 71:.5 0:1 67:.5 71:.5 0:1 69:.5 72:.5 0:1 65:.5 69:.5 0:1 67:.5 71:.5 0:1 71:.5 74:.5 0:1 72:.5 76:.5 0:1 67:1'}]},
- {n:'تعقیب کارتونی', bpm:200, v:[
-  {w:'square', g:.07, st:.7, r:3, s:'60:.25 61:.25 62:.25 63:.25 64:.25 65:.25 66:.25 67:.25 72:.5 0:.5 71:.25 70:.25 69:.25 68:.25 67:.25 66:.25 65:.25 64:.25 60:.5 0:.5'},
-  {w:'triangle', g:.22, r:6, s:'36:.5 0:.5 43:.5 0:.5 36:.5 0:.5 42:.5 0:.5'}]},
- {n:'پنگوئن تنبل', bpm:84, v:[
-  {w:'triangle', g:.2, sl:-1, r:2, s:'67:.75 64:.25 60:1 0:.5 62:.5 64:.75 62:.25 60:1.5 0:.5 65:.75 64:.25 62:1 0:.5 59:.5 60:2'},
-  {w:'sine', g:.25, r:4, s:'36:1 43:1 41:1 43:1'}]},
- {n:'جوجه‌های عجول', bpm:220, v:[
-  {w:'sine', g:.16, st:.5, r:3, s:'84:.25 0:.25 86:.25 0:.25 88:.5 84:.25 0:.25 91:.5 0:.5 89:.25 88:.25 86:.25 84:.25 86:.5 0:.5'},
-  {w:'square', g:.05, r:6, s:'48:.5 0:.5 55:.5 0:.5'}]}
+  {n:'شروع دور', bpm:120, v:[
+    {w:'sawtooth', g:.10, lp:2400, sl:12, s:'48:2'},
+    {w:'snare', g:.35, st:.5, s:'0:1.5 60:.25 60:.25'},
+    {w:'sine', g:.5, sl:-24, st:.5, s:'0:2 40:1'},
+    {w:'pad', g:.07, lp:1800, s:'0:2 60:2'}, {w:'pad', g:.07, lp:1800, s:'0:2 67:2'}]},
+  {n:'باخت', bpm:76, v:[
+    {w:'sawtooth', g:.13, lp:1100, s:'55:1 54:1 53:1 52:3', vib:1},
+    {w:'sine', g:.45, sl:-12, st:.6, s:'0:3 28:3'}]},
+  {n:'برد', bpm:132, v:[
+    {w:'sawtooth', g:.08, lp:2600, st:.7, s:'60:.33 64:.33 67:.34 72:1 0:.25 72:.25 76:2.5'},
+    {w:'pad', g:.06, lp:2200, att:.05, s:'0:1 64:3.5'}, {w:'pad', g:.06, lp:2200, att:.05, s:'0:1 67:3.5'}, {w:'pad', g:.05, lp:2200, att:.05, s:'0:1 72:3.5'},
+    {w:'sine', g:.5, sl:-24, st:.4, s:'0:1 40:.5 0:.5 40:.5 0:1'},
+    {w:'snare', g:.3, st:.6, s:'0:1 70:1 0:.5 70:.25 70:.25'}]},
+  {n:'جواب درست', bpm:120, v:[
+    {w:'sine', g:.18, st:1, s:'84:.4 91:1.6'}, {w:'triangle', g:.08, st:1, s:'0:.4 96:1.6'}]},
+  {n:'جواب غلط', bpm:120, v:[
+    {w:'square', g:.06, lp:900, st:.95, s:'38:.6 0:.15 37:1.4'}, {w:'square', g:.05, lp:900, st:.95, s:'45:.6 0:.15 44:1.4'}]},
+  {n:'تعلیق', bpm:120, v:[
+    {w:'snare', g:.18, st:.6, s:'70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 0:.5 70:1'},
+    {w:'sine', g:.55, sl:-24, st:.6, s:'0:3.5 38:1'},
+    {w:'pad', g:.06, lp:1500, att:1.5, s:'45:3 0:1.5'}, {w:'pad', g:.06, lp:1500, att:1.5, s:'51:3 0:1.5'}]},
+  {n:'ضربه‌ی دراماتیک', bpm:80, v:[
+    {w:'sawtooth', g:.12, lp:900, st:.8, s:'45:.5 0:.25 48:.5 0:.25 44:3'},
+    {w:'sine', g:.55, sl:-18, st:.5, s:'33:.5 0:.25 36:.5 0:.25 32:2'},
+    {w:'snare', g:.25, st:.4, s:'70:.5 0:.25 70:.5 0:.25 70:1'}]},
+  {n:'تیک‌تاک ۱۰ ثانیه', bpm:60, v:[
+    {w:'click', g:.5, s:'96:1 86:1 96:1 86:1 96:1 86:1 96:1 86:1 96:1 86:1'},
+    {w:'sine', g:.2, st:.15, s:'33:1 33:1 33:1 33:1 33:1 35:1 35:1 36:1 37:1 38:1'}]},
+  {n:'زنگ پایان وقت', bpm:100, v:[
+    {w:'square', g:.06, lp:1600, st:.9, s:'76:.5 0:.1 76:.5 0:.1 76:1.5'}, {w:'square', g:.05, lp:1600, st:.9, s:'83:.5 0:.1 83:.5 0:.1 83:1.5'}]},
+  {n:'هیجان', bpm:140, v:[
+    {w:'sawtooth', g:.08, lp:2000, sl:24, s:'36:4'},
+    {w:'snare', g:.2, st:.5, s:'70:.5 70:.5 70:.5 70:.5 70:.25 70:.25 70:.25 70:.25 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125'},
+    {w:'sine', g:.55, sl:-24, st:.5, s:'0:4 36:1'}]}
 ];
-/* موزیک‌های پس‌زمینه از روی آکورد ساخته می‌شن */
-const CHORD = {M: [0,4,7], m: [0,3,7], '7': [0,4,7,10], m7: [0,3,7,10], M7: [0,4,7,11]};
+
+/* موزیک‌های پس‌زمینه: هر میزان ۱۶ قدم؛ x صدا، . سکوت */
+const CHORD = {m: [0,3,7], M: [0,4,7], m7: [0,3,7,10], sus: [0,5,7], '7': [0,4,7,10]};
 const BG_DEFS = [
-  {n:'جدول مسابقه', bpm:118, prog:[[48,'m'],[53,'m'],[55,'7'],[48,'m']], bass:'0:.5 0:.5 7:.5 0:.5', arp:'0 1 2 3', arpW:'square', arpG:.035, step:.25, oct:12, kick:'1 0 0 0 1 0 0 0', hat:1},
-  {n:'وقت فکر کردن', bpm:84, prog:[[45,'m7'],[50,'m7'],[43,'7'],[48,'M7']], bass:'0:1 0:1 7:1 0:1', arp:'0 2 1 3', arpW:'sine', arpG:.06, step:.5, oct:24, kick:'1 0 0 0 0 0 0 0', hat:0, tick:1},
-  {n:'هیجان دور آخر', bpm:150, prog:[[50,'m'],[46,'M'],[48,'M'],[45,'m']], bass:'0:.25 0:.25 12:.25 0:.25', arp:'0 1 2 1', arpW:'square', arpG:.03, step:.25, oct:24, kick:'1 0 1 0 1 0 1 0', hat:1},
-  {n:'شوی شاد', bpm:126, prog:[[48,'M'],[45,'m'],[53,'M'],[55,'7']], bass:'0:.5 0:.5 7:.5 4:.5', arp:'0 1 2 1', arpW:'triangle', arpG:.07, step:.5, oct:24, kick:'1 0 0 0 1 0 0 0', hat:1},
-  {n:'کافه‌ی آروم', bpm:78, prog:[[45,'m7'],[50,'m7'],[43,'7'],[48,'M7']], bass:'0:1.5 7:.5 0:1 5:1', arp:'0 1 2 3 2 1', arpW:'triangle', arpG:.06, step:.5, oct:24, kick:'1 0 0 0 0 0 1 0', hat:0},
-  {n:'فانک بامزه', bpm:108, prog:[[40,'m7'],[40,'m7'],[45,'7'],[43,'7']], bass:'0:.5 0:.25 12:.25 0:.5 10:.5', arp:'2 3 2 1', arpW:'square', arpG:.03, step:.5, oct:24, kick:'1 0 0 1 1 0 0 0', hat:1},
-  {n:'ماجراجویی', bpm:100, prog:[[45,'m'],[41,'M'],[48,'M'],[43,'M']], bass:'0:1 0:.5 7:.5 0:1 7:1', arp:'0 1 2 1 2 1', arpW:'sawtooth', arpG:.025, step:.33, oct:24, kick:'1 0 0 0 1 0 1 0', hat:0},
-  {n:'شب بازی', bpm:70, prog:[[48,'M7'],[45,'m7'],[41,'M7'],[43,'7']], bass:'0:2 7:2', arp:'0 2 1 3', arpW:'sine', arpG:.08, step:.5, oct:36, kick:'0 0 0 0 0 0 0 0', hat:0},
-  {n:'بازی قدیمی', bpm:140, prog:[[48,'M'],[43,'M'],[45,'m'],[41,'M']], bass:'0:.5 12:.5 0:.5 12:.5', arp:'0 1 2 1', arpW:'square', arpG:.035, step:.25, oct:24, kick:'1 0 1 0 1 0 1 0', hat:1},
-  {n:'جشن و شادی', bpm:122, prog:[[53,'M'],[48,'M'],[50,'m'],[46,'M']], bass:'0:.75 7:.25 0:.5 7:.5 0:.75 12:.25 7:.5 4:.5', arp:'0 1 2 0 1 2 1 0', arpW:'triangle', arpG:.06, step:.25, oct:24, kick:'1 0 0 1 0 0 1 0', hat:1}
+  {n:'تعلیق استودیو', bpm:100, prog:[[45,'m'],[41,'M'],[38,'m'],[40,'M']], bass:'x.x.x.x.x.x.x.x.', bassLp:500,
+    arp:'0.2.1.2.0.2.1.2.', arpW:'sine', arpG:.05, arpOct:24, kick:'x.......x.......', snare:'................', hat:'..x...x...x...x.', pad:1},
+  {n:'تیک‌تاک ساعت', bpm:120, prog:[[45,'m'],[45,'m'],[46,'M'],[40,'7']], bass:'x...............', bassLp:300,
+    arp:'', kick:'x.......x.......', snare:'', hat:'', tick:'x...x...x...x...', pad:1},
+  {n:'دور سرعت', bpm:140, prog:[[38,'m'],[34,'M'],[36,'M'],[33,'M']], bass:'xxoxxxoxxxoxxxox', bassLp:800,
+    arp:'0120012001200120', arpW:'square', arpG:.025, arpOct:36, kick:'x...x...x...x...', snare:'....x.......x...', hat:'xxxxxxxxxxxxxxxx', pad:0},
+  {n:'صندلی داغ', bpm:88, prog:[[40,'m'],[40,'m'],[36,'M'],[35,'7']], bass:'x.....x.........', bassLp:350,
+    arp:'', kick:'x.x.......x.x...', snare:'', hat:'..............x.', pad:1},
+  {n:'نور و صحنه', bpm:118, prog:[[41,'m'],[37,'M'],[44,'M'],[39,'M']], bass:'x.xxx.xxx.xxx.xx', bassLp:900,
+    arp:'0.1.2.1.0.1.2.1.', arpW:'sawtooth', arpG:.03, arpOct:24, kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.', pad:1},
+  {n:'فکر کن!', bpm:96, prog:[[43,'m7'],[48,'m7'],[46,'M'],[45,'sus']], bass:'x...x...x...x...', bassLp:450,
+    arp:'0123012301230123', arpW:'triangle', arpG:.045, arpOct:24, kick:'x.......x.......', snare:'', hat:'', tick:'..x...x...x...x.', pad:0},
+  {n:'لحظه‌ی حساس', bpm:64, prog:[[38,'m'],[38,'sus'],[34,'M'],[33,'7']], bass:'x...............', bassLp:250,
+    arp:'', kick:'x..x............', snare:'', hat:'', pad:1},
+  {n:'فینال', bpm:150, prog:[[45,'m'],[41,'M'],[43,'M'],[40,'M']], bass:'x.xox.xox.xox.xo', bassLp:900,
+    arp:'0.1.2.0.1.2.0.1.', arpW:'sawtooth', arpG:.03, arpOct:24, kick:'x...x...x...x...', snare:'....x.......x.xx', hat:'x.x.x.x.x.x.x.x.', pad:1},
+  {n:'خبر فوری', bpm:110, prog:[[38,'m'],[38,'m'],[41,'M'],[40,'M']], bass:'x..x..x...x..x..', bassLp:600,
+    arp:'0..1..2...0..1..', arpW:'square', arpG:.035, arpOct:24, kick:'x..x..x...x.....', snare:'....x.......x...', hat:'..x...x...x...x.', pad:1},
+  {n:'ضرب‌آهنگ مسابقه', bpm:126, prog:[[45,'m7'],[43,'M'],[41,'M'],[40,'m']], bass:'..x...x...x...x.', bassLp:700,
+    arp:'0.2.1...0.2.1...', arpW:'square', arpG:.03, arpOct:24, kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.', pad:1}
 ];
 function buildBg(d){
-  const beats = 4, voices = [];
-  const bassStr = [], arpStr = [], kickStr = [], hatStr = [], tickStr = [];
+  const B = [], A = [], K = [], S = [], H = [], T = [], P = [[], [], []];
+  const step = (pat, i) => pat && pat[i] && pat[i] !== '.';
   d.prog.forEach(([root, q]) => {
     const tones = CHORD[q];
-    // bass: pattern of semitone:beats repeated to fill 4 beats
-    let b = 0; const pat = d.bass.split(' ').map(x => x.split(':').map(Number));
-    while (b < beats - 1e-6) for (const [o, len] of pat){ if (b >= beats - 1e-6) break; const l = Math.min(len, beats - b); bassStr.push((root - 12 + o) + ':' + l); b += l; }
-    // arp
-    const order = d.arp.split(' ').map(Number); let a = 0, k = 0;
-    while (a < beats - 1e-6){ const t = tones[order[k % order.length] % tones.length]; const l = Math.min(d.step, beats - a); arpStr.push((root + d.oct + t) + ':' + l); a += l; k++; }
-    // drums: 8 slots of half beat
-    d.kick.split(' ').forEach(x => kickStr.push(x === '1' ? '36:.5' : '0:.5'));
-    if (d.hat) for (let h = 0; h < 8; h++) hatStr.push((h % 2 ? '100' : '0') + ':.5');
-    if (d.tick) for (let h = 0; h < 4; h++) tickStr.push((h % 2 ? '84' : '96') + ':1');
+    for (let i = 0; i < 16; i++){
+      const b = d.bass[i];
+      B.push((b === 'x' ? root - 12 : b === 'o' ? root : 0) + ':.25');
+      const a = d.arp ? d.arp[i] : '.';
+      A.push((a && a !== '.' ? root + d.arpOct + tones[(+a) % tones.length] : 0) + ':.25');
+      K.push((step(d.kick, i) ? 36 : 0) + ':.25');
+      S.push((step(d.snare, i) ? 70 : 0) + ':.25');
+      H.push((step(d.hat, i) ? 102 : 0) + ':.25');
+      T.push((step(d.tick, i) ? (i % 8 ? 88 : 96) : 0) + ':.25');
+    }
+    for (let k = 0; k < 3; k++) P[k].push((root + 12 + tones[k % tones.length]) + ':4');
   });
-  voices.push({w: 'triangle', g: .24, s: bassStr.join(' ')});
-  voices.push({w: d.arpW, g: d.arpG, st: .8, lp: d.arpW === 'sawtooth' ? 1600 : 0, s: arpStr.join(' ')});
-  voices.push({w: 'sine', g: .32, sl: -24, st: .35, s: kickStr.join(' ')});
-  if (hatStr.length) voices.push({w: 'click', g: .16, s: hatStr.join(' ')});
-  if (tickStr.length) voices.push({w: 'click', g: .32, s: tickStr.join(' ')});
-  return {n: d.n, bpm: d.bpm, v: voices};
+  const v = [{w: 'sawtooth', g: .14, lp: d.bassLp, st: .8, s: B.join(' ')}];
+  if (d.arp) v.push({w: d.arpW, g: d.arpG, st: .7, lp: d.arpW === 'sawtooth' || d.arpW === 'square' ? 2400 : 0, s: A.join(' ')});
+  v.push({w: 'sine', g: .45, sl: -24, st: .5, s: K.join(' ')});
+  if (d.snare) v.push({w: 'snare', g: .16, st: .5, s: S.join(' ')});
+  if (d.hat) v.push({w: 'click', g: .1, s: H.join(' ')});
+  if (d.tick) v.push({w: 'click', g: .3, s: T.join(' ')});
+  if (d.pad) P.forEach(p => v.push({w: 'pad', g: .035, lp: 1300, att: .6, st: 1, s: p.join(' ')}));
+  return {n: d.n, bpm: d.bpm, v};
 }
 const BG = BG_DEFS.map(buildBg);
 
-let actx = null, noiseBuf = null;
+let actx = null, noiseBuf = null, noiseLong = null;
 const CH = { bg: {m: null, t: 0, vol: .5}, fx: {m: null, t: 0, vol: .7} };
 function audioCtx(){
   if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
@@ -90,14 +110,19 @@ function audioCtx(){
   return actx;
 }
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+let ducked = false;
+function duck(on){ ducked = on; const m = CH.bg.m; if (m && actx) try { m.gain.setTargetAtTime(on ? CH.bg.vol * .35 : CH.bg.vol, actx.currentTime, .08); } catch(e){} }
 function stopCh(name){
   const ch = CH[name]; clearTimeout(ch.t);
   if (ch.m){ try { const m = ch.m; m.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => m.disconnect(), 300); } catch(e){} ch.m = null; }
   if (name === 'fx') duck(false);
 }
 function setVol(name, v){ CH[name].vol = v; const m = CH[name].m; if (m) try { m.gain.setTargetAtTime(name === 'bg' && ducked ? v * .35 : v, actx.currentTime, .05); } catch(e){} }
-let ducked = false;
-function duck(on){ ducked = on; const m = CH.bg.m; if (m && actx) try { m.gain.setTargetAtTime(on ? CH.bg.vol * .35 : CH.bg.vol, actx.currentTime, .08); } catch(e){} }
+function noise(c, long){
+  if (long){ if (!noiseLong){ noiseLong = c.createBuffer(1, c.sampleRate * .5, c.sampleRate); const a = noiseLong.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1; } return noiseLong; }
+  if (!noiseBuf){ noiseBuf = c.createBuffer(1, c.sampleRate * .04, c.sampleRate); const a = noiseBuf.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = (Math.random() * 2 - 1) * (1 - k / a.length); }
+  return noiseBuf;
+}
 function schedule(c, bus, tune, t0){
   let end = 0;
   tune.v.forEach(v => {
@@ -108,19 +133,24 @@ function schedule(c, bus, tune, t0){
     for (let r = 0; r < (v.r || 1); r++) notes.forEach(([m, b], idx) => {
       const d = b * beat;
       if (m > 0){
-        const len = d * (v.st || .9), g = c.createGain();
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + .01);
-        g.gain.setValueAtTime(v.g, t + Math.max(.02, len - .04)); g.gain.linearRampToValueAtTime(0, t + len);
+        const len = Math.max(.03, d * (v.st || .9)), g = c.createGain(), att = Math.min(v.att || .01, len * .6);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + att);
+        if (v.w === 'snare' || v.w === 'click'){ g.gain.exponentialRampToValueAtTime(.001, t + len); }
+        else { g.gain.setValueAtTime(v.g, t + Math.max(att + .01, len - .05)); g.gain.linearRampToValueAtTime(0, t + len); }
         g.connect(out);
-        if (v.w === 'click'){
-          if (!noiseBuf){ noiseBuf = c.createBuffer(1, c.sampleRate * .04, c.sampleRate); const a = noiseBuf.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = (Math.random() * 2 - 1) * (1 - k / a.length); }
-          const n = c.createBufferSource(), f = c.createBiquadFilter(); n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = mf(m); f.Q.value = 8;
-          n.connect(f); f.connect(g); n.start(t);
+        if (v.w === 'click' || v.w === 'snare'){
+          const n = c.createBufferSource(), f = c.createBiquadFilter();
+          n.buffer = noise(c, v.w === 'snare');
+          if (v.w === 'snare'){ f.type = 'highpass'; f.frequency.value = 1200; } else { f.type = 'bandpass'; f.frequency.value = mf(m); f.Q.value = 8; }
+          n.connect(f); f.connect(g); n.start(t); n.stop(t + len + .02);
         } else {
-          const o = c.createOscillator(); o.type = v.w; o.frequency.setValueAtTime(mf(m), t);
-          if (v.sl) o.frequency.exponentialRampToValueAtTime(mf(m + v.sl), t + len);
-          if (v.vib && idx === notes.length - 1){ const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = mf(m) * .03; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len); }
-          o.connect(g); o.start(t); o.stop(t + len + .02);
+          const oscs = v.w === 'pad' ? [-9, 9] : [0];
+          oscs.forEach(det => {
+            const o = c.createOscillator(); o.type = v.w === 'pad' ? 'sawtooth' : v.w; o.detune.value = det; o.frequency.setValueAtTime(mf(m), t);
+            if (v.sl) o.frequency.exponentialRampToValueAtTime(mf(m + v.sl), t + len);
+            if (v.vib && idx === notes.length - 1){ const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = mf(m) * .03; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len); }
+            o.connect(g); o.start(t); o.stop(t + len + .02);
+          });
         }
       }
       t += d;
@@ -140,20 +170,18 @@ function playOn(name, tune, loop, onEnd){
     ch.t = setTimeout(() => {
       if (ch.m !== bus) return;
       if (loop) run(t0 + len);
-      else { ch.m = null; try { setTimeout(() => bus.disconnect(), 400); } catch(e){} if (name === 'fx') duck(false); if (onEnd) onEnd(); }
+      else { ch.m = null; setTimeout(() => { try { bus.disconnect(); } catch(e){} }, 400); if (name === 'fx') duck(false); if (onEnd) onEnd(); }
     }, Math.max(50, (t0 + len - c.currentTime - .25) * 1000));
   };
   run(c.currentTime + .06);
 }
-/* صدای کوتاه بعد از هر حدس، بر اساس اینکه چقدر نزدیک شدن */
 function sting(c, p, n){
   const score = (c + p * .5) / Math.max(1, n);
-  let notes;
-  if (score === 0) notes = '55:.5 50:1';
-  else if (score < .34) notes = '60:.25 64:.5';
-  else if (score < .67) notes = '60:.25 64:.25 67:.5';
-  else notes = '60:.2 64:.2 67:.2 72:.6';
-  playOn('fx', {n: '', bpm: 120, v: [{w: score === 0 ? 'sawtooth' : 'square', g: .08, lp: score === 0 ? 900 : 0, s: notes}]}, false);
+  let t;
+  if (score === 0) t = {bpm: 120, v: [{w: 'square', g: .06, lp: 800, st: .95, s: '40:.35 0:.1 39:.8'}]};
+  else if (score < .5) t = {bpm: 120, v: [{w: 'sine', g: .16, st: 1, s: '76:.25 79:.75'}]};
+  else t = {bpm: 120, v: [{w: 'sine', g: .16, st: 1, s: '79:.2 84:.2 88:.8'}, {w: 'triangle', g: .06, st: 1, s: '0:.4 91:.8'}]};
+  playOn('fx', t, false);
 }
 
 
@@ -189,7 +217,7 @@ function clean(d){
     reason: d.reason === 'time' ? 'time' : '',
     answer: d.answer ? String(d.answer).slice(0, 16) : null,
     hint: d.hint ? String(d.hint).slice(0, 80) : '',
-    timer: d.timer && typeof d.timer === 'object' ? { rem: Math.max(0, Number(d.timer.rem) || 0), run: !!d.timer.run } : { rem: 0, run: false },
+    timer: d.timer && typeof d.timer === 'object' ? { rem: Math.max(0, Number(d.timer.rem) || 0), run: !!d.timer.run, tot: Math.max(1000, Number(d.timer.tot) || 120000) } : { rem: 0, run: false, tot: 120000 },
     last: d.last && typeof d.last === 'object' ? { who: String(d.last.who || '').slice(0, 24), pts: Number(d.last.pts) || 0, up: !!d.last.up } : null,
     mus: d.mus && typeof d.mus === 'object' ? { i: Math.max(-1, Math.min(FX.length - 1, parseInt(d.mus.i, 10))), k: Number(d.mus.k) || 0 } : null,
     bg: d.bg && typeof d.bg === 'object' ? { i: Math.max(-1, Math.min(BG.length - 1, parseInt(d.bg.i, 10))), k: Number(d.bg.k) || 0 } : null,

@@ -102,7 +102,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="chips" id="pcats"></div>
     <div class="words" id="pwords"></div>
     <label class="chk"><input type="checkbox" id="showCat"> اسم دسته رو روی تلویزیون نشون بده</label>
-    <button type="button" class="pri" id="go" style="min-height:58px;font-size:20px">شروع دور (۲ دقیقه)</button>
+    <label>زمان هر دور</label>
+    <div class="chips" id="durChips"></div>
+    <div class="in"><input id="durIn" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" dir="ltr" aria-label="دقیقه" style="max-width:120px;text-align:center"><span style="align-self:center;color:var(--mute)">دقیقه (دلخواه)</span></div>
+    <button type="button" class="pri" id="go" style="min-height:58px;font-size:20px">شروع دور</button>
   </section>
 
   <!-- بازی -->
@@ -113,6 +116,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     </div>
     <div class="btns">
       <button type="button" id="addMin">+۱ دقیقه</button>
+      <button type="button" id="subMin">−۱ دقیقه</button>
+      <button type="button" id="add30">+۳۰ ثانیه</button>
       <button type="button" id="pause">توقف زمان</button>
     </div>
     <div id="mini" style="--n:4"></div>
@@ -158,7 +163,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <label for="vol">صدای افکت‌ها</label>
     <input type="range" id="vol" min="0" max="100" value="70" style="width:100%;accent-color:var(--acc);height:32px">
     <label class="chk"><input type="checkbox" id="pingSfx" checked> بعد از هر حدس یه صدای کوتاه (بسته به نزدیکی)</label>
-    <label class="chk"><input type="checkbox" id="autoSfx" checked> آخر هر دور آهنگ برد یا باخت</label>
+    <label class="chk"><input type="checkbox" id="autoSfx" checked> افکت خودکار شروع دور، برد، باخت و تموم شدن وقت</label>
     <p class="hint">موقع پخش افکت، موزیک پس‌زمینه خودش آروم می‌شه.</p>
   </section>
 </main>
@@ -167,9 +172,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <script src="common.js"></script>
 <script>
 {
-const ROUND = 120000;
+const ROUND_DEF = 120000;
+const ROUND = () => P.round || ROUND_DEF;
 let P = store.get('wg2') || null;
-const fresh = () => ({ id: Math.random().toString(36).slice(2), players: [1,2,3,4].map(i => ({n: 'بازیکن ' + fa(i), s: 0, lv: 4, done: false})), cur: 0, phase: 'setup', secret: [], cat: '', rows: [], status: 'idle', reason: '', reveal: false, hint: '', rem: ROUND, run: false, deadline: 0, used: [], last: null, mus: null, vol: .7, bg: null, bgv: .4, ping: null, pickCat: 'همه' });
+const fresh = () => ({ id: Math.random().toString(36).slice(2), players: [1,2,3,4].map(i => ({n: 'بازیکن ' + fa(i), s: 0, lv: 4, done: false})), cur: 0, phase: 'setup', secret: [], cat: '', rows: [], status: 'idle', reason: '', reveal: false, hint: '', rem: ROUND_DEF, run: false, deadline: 0, used: [], last: null, mus: null, vol: .7, bg: null, bgv: .4, ping: null, pickCat: 'همه' });
 if (!P || !Array.isArray(P.players)) P = fresh();
 let sync = {publish(){}}, netUp = false, lastTv = 0, confirm = {}, editRow = -1;
 function cancelEdit(){ editRow = -1; [...$('boxes').children].forEach(x => x.value = ''); render(); }
@@ -180,7 +186,7 @@ function publicState(){
   const ended = P.status === 'won' || P.status === 'lost';
   return { v: 2, id: P.id, len: P.secret.length || (P.players[P.cur] ? P.players[P.cur].lv : 4), players: P.players, cur: P.phase === 'setup' ? -1 : P.cur,
     rows: P.rows, status: P.status, reason: P.reason, answer: ended || P.reveal ? P.secret.join('') : null, hint: P.hint,
-    timer: { rem: remNow(), run: P.run }, last: P.last, mus: P.mus, vol: P.vol, bg: P.bg, bgv: P.bgv ?? .4, ping: P.ping, t: Date.now() };
+    timer: { rem: remNow(), run: P.run, tot: P.tot || ROUND() }, last: P.last, mus: P.mus, vol: P.vol, bg: P.bg, bgv: P.bgv ?? .4, ping: P.ping, t: Date.now() };
 }
 function send(){ store.set('wg2', P); sync.publish('state', publicState(), true); render(); }
 
@@ -211,7 +217,7 @@ function endRound(won, reason){
     const up = pl.lv < 6; if (up) pl.lv++; else pl.done = true;
     P.last = { who: pl.n, pts, up };
   } else P.last = null;
-  if ($('autoSfx').checked){ P.mus = { i: won ? 2 : 1, k: Date.now() }; P.vol = $('vol').value / 100; }
+  if ($('autoSfx').checked){ P.mus = { i: won ? 2 : (reason === 'time' ? 8 : 1), k: Date.now() }; P.vol = $('vol').value / 100; }
   P.used.push(P.secret.join(''));
   send();
 }
@@ -281,7 +287,7 @@ function render(){
   $('cPlay').hidden = P.phase !== 'play';
   $('cScores').hidden = P.phase === 'setup';
   if (P.phase === 'setup') renderPlayers();
-  if (P.phase === 'pick') renderPick();
+  if (P.phase === 'pick'){ renderPick(); renderDur(); }
   if (P.phase === 'play'){
     const p = P.players[P.cur];
     $('pWho').textContent = 'نوبت ' + (p ? p.n : '') + ' · ' + fa(P.secret.length) + ' حرفی';
@@ -296,7 +302,7 @@ function render(){
     const live = P.status === 'play';
     [...$('boxes').children].forEach(x => x.disabled = !live && editRow < 0);
     $('guessForm').querySelector('.ok').disabled = !live && editRow < 0;
-    $('addMin').disabled = !live; $('pause').disabled = !live; $('giveUp').disabled = !live; $('reveal').disabled = !live || P.reveal;
+    $('addMin').disabled = !live; $('subMin').disabled = !live; $('add30').disabled = !live; $('pause').disabled = !live; $('giveUp').disabled = !live; $('reveal').disabled = !live || P.reveal;
     $('undo').disabled = !P.rows.length;
     $('pause').textContent = P.run ? 'توقف زمان' : 'ادامه‌ی زمان';
     $('next').hidden = live;
@@ -327,11 +333,26 @@ $('go').onclick = () => {
   editRow = -1;
   P.phase = 'play'; P.rows = []; P.status = 'play'; P.reason = ''; P.reveal = false; P.last = null;
   P.hint = $('showCat').checked && P.cat ? 'دسته: ' + P.cat : '';
-  P.rem = ROUND; P.run = true; P.deadline = Date.now() + ROUND;
+  P.rem = ROUND(); P.tot = ROUND(); P.run = true; P.deadline = Date.now() + P.rem;
+  if ($('autoSfx').checked){ P.mus = { i: 0, k: Date.now() }; P.vol = $('vol').value / 100; }
   $('boxes').textContent = ''; $('msg').textContent = '';
   send(); const f = $('boxes').children[0]; if (f) f.focus();
 };
-$('addMin').onclick = () => { if (P.run) P.deadline += 60000; else P.rem += 60000; send(); };
+function addTime(ms){
+  if (P.run){ P.deadline = Math.max(Date.now() + 5000, P.deadline + ms); } else P.rem = Math.max(5000, P.rem + ms);
+  P.tot = Math.max(P.tot || ROUND(), remNow()); send();
+}
+$('addMin').onclick = () => addTime(60000);
+$('subMin').onclick = () => addTime(-60000);
+$('add30').onclick = () => addTime(30000);
+function renderDur(){
+  const box = $('durChips'); box.textContent = ''; const cur = ROUND() / 60000;
+  [1, 1.5, 2, 3, 5].forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = fa(m).replace('.', '٫') + ' دقیقه'; b.setAttribute('aria-pressed', m === cur);
+    b.onclick = () => { P.round = m * 60000; P.rem = P.round; P.tot = P.round; store.set('wg2', P); renderDur(); }; box.appendChild(b); });
+  if (document.activeElement !== $('durIn')) $('durIn').value = cur;
+  $('go').textContent = 'شروع دور (' + mmss(ROUND()) + ')';
+}
+$('durIn').addEventListener('input', () => { const m = parseFloat($('durIn').value); if (!(m >= .5 && m <= 30)) return; P.round = Math.round(m * 60) * 1000; P.rem = P.round; P.tot = P.round; store.set('wg2', P); renderDur(); });
 $('pause').onclick = () => { if (P.run){ P.rem = remNow(); P.run = false; } else { P.run = true; P.deadline = Date.now() + P.rem; } send(); };
 $('guessForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -373,14 +394,14 @@ $('giveUp').onclick = () => {
   clearTimeout(confirm.g); confirm.g = 0; $('giveUp').textContent = 'باخت این دور'; endRound(false);
 };
 $('next').onclick = () => {
-  P.cur = (P.cur + 1) % P.players.length; P.phase = 'pick'; P.status = 'ready'; P.rows = []; P.hint = ''; P.reveal = false; P.last = null; P.rem = ROUND; P.run = false;
+  P.cur = (P.cur + 1) % P.players.length; P.phase = 'pick'; P.status = 'ready'; P.rows = []; P.hint = ''; P.reveal = false; P.last = null; P.rem = ROUND(); P.tot = ROUND(); P.run = false;
   pickWord(P.players[P.cur].lv); send();
 };
 $('hintForm').addEventListener('submit', e => { e.preventDefault(); P.hint = $('hint').value.trim().slice(0, 80); $('hint').blur(); send(); });
 $('resetAll').onclick = () => {
   if (!confirm.r){ confirm.r = setTimeout(() => { confirm.r = 0; $('resetAll').textContent = 'مسابقه‌ی جدید'; }, 3000); $('resetAll').textContent = 'همه‌ی امتیازها صفر می‌شه؛ دوباره بزن'; return; }
   clearTimeout(confirm.r); confirm.r = 0; $('resetAll').textContent = 'مسابقه‌ی جدید';
-  const names = P.players.map(p => p.n); P = fresh(); P.players = names.map(n => ({n, s: 0, lv: 4, done: false})); send();
+  const names = P.players.map(p => p.n), keepRound = P.round, keepBg = P.bg; P = fresh(); P.round = keepRound; P.bg = keepBg; P.players = names.map(n => ({n, s: 0, lv: 4, done: false})); send();
 };
 
 /* ---------- موزیک ---------- */
