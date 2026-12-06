@@ -40,6 +40,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .words button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .words small{font-size:11px;color:var(--mute);font-weight:400}
 .rw.editable{cursor:pointer}.rw.editing .row{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{min-height:70px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:start;padding:8px 12px;background:#0E1117;border:2px solid var(--line);gap:2px}
+.modes button small{font-size:12px;color:var(--mute);font-weight:400}
+.modes button[aria-pressed=true]{border-color:var(--acc)}.modes button[aria-pressed=true] b{color:var(--acc)}
+.tin{height:48px;border-radius:12px;border:2px solid var(--line);background:#0E1117;padding:0 12px;font-size:17px;font-weight:600;width:100%;flex:1}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.keys button{min-height:46px;padding:0;font-size:20px}
+.keys button.hit{background:var(--c);color:#fff}.keys button.miss{background:#3A1F1F;color:#FF9C8A}
+.clk{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+.ng{display:flex;align-items:center;gap:8px}.ng span{flex:1;font-weight:700}.ng input{max-width:150px}
 #word{font-size:30px;font-weight:900;color:var(--acc);text-align:center;letter-spacing:.06em}
 #clock{font-size:34px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
 #clock.low{color:#FF9C8A}
@@ -87,6 +97,80 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <button type="button" class="pri" id="plStart">شروع مسابقه</button>
   </section>
 
+  <!-- انتخاب بازی -->
+  <section class="card" id="cMode" hidden>
+    <h2>کدوم بازی؟</h2>
+    <div class="modes" id="modes"></div>
+  </section>
+  <section class="card" id="cTime" hidden>
+    <label>زمان هر دور</label>
+    <div class="chips" id="durChips"></div>
+    <div class="in"><input id="durIn" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" dir="ltr" aria-label="دقیقه" style="max-width:120px;text-align:center"><span style="align-self:center;color:var(--mute)">دقیقه (دلخواه)</span></div>
+  </section>
+
+  <!-- بازی‌های دیگه -->
+  <section class="card" id="cG" hidden>
+    <h2 id="gTitle"></h2>
+    <div id="gWhoWrap"><label>نوبت کیه؟</label><div class="chips" id="gWho"></div></div>
+    <div id="gPrep" style="display:flex;flex-direction:column;gap:12px">
+      <div id="pWordBox" style="display:flex;flex-direction:column;gap:10px">
+        <div class="chips" id="gCats"></div>
+        <label for="gWord">کلمه (دستکاری کن یا تصادفی بگیر)</label>
+        <div class="in"><input id="gWord" autocomplete="off" lang="fa" dir="rtl"><button type="button" id="gRand">تصادفی</button></div>
+        <p class="hint" id="gWordInfo"></p>
+        <div id="pMimeBox" style="display:flex;flex-direction:column;gap:10px">
+          <div class="chips" id="gStyle"></div>
+          <label for="gTaboo">کلمه‌های ممنوع (فقط روی گوشی دیده می‌شه، اختیاری)</label>
+          <input id="gTaboo" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="مثلاً: آشپزخونه، سرد، برق">
+        </div>
+      </div>
+      <div id="pRidBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="in"><input id="rA" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="جواب"><button type="button" id="rRand">یه چیستان دیگه</button></div>
+        <input id="rH0" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="راهنمای ۱ (کلی‌ترین)">
+        <input id="rH1" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="راهنمای ۲">
+        <input id="rH2" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="راهنمای ۳">
+        <input id="rH3" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="راهنمای ۴ (لو دهنده‌ترین)">
+      </div>
+      <div id="pNumBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="in"><input id="nQIn" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="سؤال"><button type="button" id="nRand">سؤال دیگه</button></div>
+        <div class="in"><input id="nAIn" class="tin" type="number" inputmode="decimal" dir="ltr" placeholder="جواب درست"><input id="nUIn" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="واحد (مثلاً متر)"></div>
+      </div>
+      <div id="pImgBox" style="display:flex;flex-direction:column;gap:8px">
+        <label for="iFile">یه عکس انتخاب کن</label>
+        <input id="iFile" type="file" accept="image/*">
+        <img id="iPrev" alt="پیش‌نمایش عکس" style="max-width:100%;border-radius:12px;display:none">
+        <input id="iAns" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="جواب (مثلاً: برج آزادی)">
+        <p class="hint">عکس از راه همون سرور عمومی پیام به تلویزیون می‌رسه؛ عکس خصوصی نذار.</p>
+      </div>
+      <label class="chk" id="gShowCatWrap"><input type="checkbox" id="gShowCat"> اسم دسته روی تلویزیون</label>
+      <p class="hint" id="gErr" style="color:#FF8E7A"></p>
+      <button type="button" class="pri goBtn" id="gGo" style="min-height:58px;font-size:20px">شروع</button>
+    </div>
+    <div id="gPlay" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><div class="hint">جواب</div><div style="font-size:22px;font-weight:900;color:var(--acc)" id="gAns"></div><div class="hint" id="gTabooShow"></div></div>
+        <div id="gClock" class="clk">۲:۰۰</div>
+      </div>
+      <div class="btns">
+        <button type="button" id="gAdd">+۱ دقیقه</button><button type="button" id="gSub">−۱ دقیقه</button>
+        <button type="button" id="gAdd30">+۳۰ ثانیه</button><button type="button" id="gPause">توقف زمان</button>
+      </div>
+      <div id="hBox" style="display:flex;flex-direction:column;gap:8px"><label>حرفی که گفتن</label><div class="keys" id="hKeys"></div>
+        <div class="btns"><button type="button" id="hMinus">−۱ جون</button><button type="button" id="hSolved" class="ok">کل کلمه رو گفت</button></div></div>
+      <div id="sBox" class="btns"><button type="button" id="sHelp">یه حرف کمکی</button><button type="button" id="sShuf">دوباره قاطی کن</button></div>
+      <div id="rBox" class="btns"><button type="button" id="rNext" class="wide">راهنمای بعدی</button></div>
+      <div id="nBox" style="display:flex;flex-direction:column;gap:8px"><label>جواب هر نفر</label><div id="nGuesses" style="display:flex;flex-direction:column;gap:6px"></div>
+        <button type="button" class="ok" id="nReveal">نمایش جواب و برنده</button></div>
+      <div id="iBox" class="btns"><button type="button" id="iClear" class="wide">واضح‌ترش کن</button></div>
+      <div id="gWinWrap"><label id="gWinLabel">کی درست گفت؟</label><div class="chips" id="gWin"></div></div>
+      <div class="btns"><button type="button" id="gReveal">جواب روی تلویزیون</button><button type="button" class="danger" id="gLose">کسی نگفت</button></div>
+    </div>
+    <div id="gDone" style="display:flex;flex-direction:column;gap:10px">
+      <p id="gResult" style="margin:0;font-weight:800;color:var(--acc);text-align:center"></p>
+      <button type="button" class="pri" id="gNext" style="min-height:54px">دور بعد</button>
+    </div>
+  </section>
+
   <!-- آماده‌کردن دور -->
   <section class="card" id="cPick" hidden>
     <h2>دور بعد</h2>
@@ -102,9 +186,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="chips" id="pcats"></div>
     <div class="words" id="pwords"></div>
     <label class="chk"><input type="checkbox" id="showCat"> اسم دسته رو روی تلویزیون نشون بده</label>
-    <label>زمان هر دور</label>
-    <div class="chips" id="durChips"></div>
-    <div class="in"><input id="durIn" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" dir="ltr" aria-label="دقیقه" style="max-width:120px;text-align:center"><span style="align-self:center;color:var(--mute)">دقیقه (دلخواه)</span></div>
     <button type="button" class="pri" id="go" style="min-height:58px;font-size:20px">شروع دور</button>
   </section>
 
@@ -175,7 +256,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 const ROUND_DEF = 120000;
 const ROUND = () => P.round || ROUND_DEF;
 let P = store.get('wg2') || null;
-const fresh = () => ({ id: Math.random().toString(36).slice(2), players: [1,2,3,4].map(i => ({n: 'بازیکن ' + fa(i), s: 0, lv: 4, done: false})), cur: 0, phase: 'setup', secret: [], cat: '', rows: [], status: 'idle', reason: '', reveal: false, hint: '', rem: ROUND_DEF, run: false, deadline: 0, used: [], last: null, mus: null, vol: .7, bg: null, bgv: .4, ping: null, pickCat: 'همه' });
+const fresh = () => ({ id: Math.random().toString(36).slice(2), players: [1,2,3,4].map(i => ({n: 'بازیکن ' + fa(i), s: 0, lv: 4, done: false})), cur: 0, phase: 'setup', secret: [], cat: '', rows: [], status: 'idle', reason: '', reveal: false, hint: '', rem: ROUND_DEF, run: false, deadline: 0, used: [], last: null, mus: null, vol: .7, bg: null, bgv: .4, ping: null, pickCat: 'همه', mode: 'word', g: null });
 if (!P || !Array.isArray(P.players)) P = fresh();
 let sync = {publish(){}}, netUp = false, lastTv = 0, confirm = {}, editRow = -1;
 function cancelEdit(){ editRow = -1; [...$('boxes').children].forEach(x => x.value = ''); render(); }
@@ -184,8 +265,9 @@ function cancelEdit(){ editRow = -1; [...$('boxes').children].forEach(x => x.val
 function remNow(){ return P.run ? Math.max(0, P.deadline - Date.now()) : P.rem; }
 function publicState(){
   const ended = P.status === 'won' || P.status === 'lost';
-  return { v: 2, id: P.id, len: P.secret.length || (P.players[P.cur] ? P.players[P.cur].lv : 4), players: P.players, cur: P.phase === 'setup' ? -1 : P.cur,
-    rows: P.rows, status: P.status, reason: P.reason, answer: ended || P.reveal ? P.secret.join('') : null, hint: P.hint,
+  const ans = P.mode === 'word' ? P.secret.join('') : (P.g && P.g.ans) || '';
+  return { v: 2, id: P.id, mode: P.mode || 'word', g: P.mode === 'word' ? null : pubG(), len: P.secret.length || (P.players[P.cur] ? P.players[P.cur].lv : 4), players: P.players, cur: P.phase === 'setup' ? -1 : P.cur,
+    rows: P.mode === 'word' ? P.rows : [], status: P.status, reason: P.reason, answer: ended || P.reveal ? ans : null, hint: P.hint,
     timer: { rem: remNow(), run: P.run, tot: P.tot || ROUND() }, last: P.last, mus: P.mus, vol: P.vol, bg: P.bg, bgv: P.bgv ?? .4, ping: P.ping, t: Date.now() };
 }
 function send(){ store.set('wg2', P); sync.publish('state', publicState(), true); render(); }
@@ -205,7 +287,8 @@ setInterval(() => {
   if (P.status !== 'play') return;
   const r = remNow();
   $('clock').textContent = mmss(r); $('clock').className = r <= 20000 ? 'low' : '';
-  if (P.run && r <= 0) endRound(false, 'time');
+  if ($('gClock')) { $('gClock').textContent = mmss(r); $('gClock').className = 'clk' + (r <= 20000 ? ' low' : ''); }
+  if (P.run && r <= 0){ if ((P.mode || 'word') === 'word') endRound(false, 'time'); else finish([], 0, 'time'); }
 }, 250);
 setInterval(() => { if (P.run && P.status === 'play') sync.publish('state', publicState(), true); }, 5000);
 
@@ -283,11 +366,18 @@ function renderScores(){
 }
 function render(){
   $('cPlayers').hidden = P.phase !== 'setup';
-  $('cPick').hidden = P.phase !== 'pick';
-  $('cPlay').hidden = P.phase !== 'play';
+  const M = P.mode || 'word', playingNow = P.status === 'play';
+  $('cPick').hidden = !(M === 'word' && P.phase === 'pick');
+  $('cPlay').hidden = !(M === 'word' && P.phase === 'play');
+  $('cG').hidden = M === 'word' || P.phase === 'setup';
+  $('cMode').hidden = P.phase === 'setup' || playingNow || (M === 'word' && P.phase === 'play');
+  $('cTime').hidden = $('cMode').hidden || P.status === 'won' || P.status === 'lost';
+  if (!$('cMode').hidden) renderModes();
+  if (!$('cTime').hidden) renderDur();
+  if (!$('cG').hidden) renderG();
   $('cScores').hidden = P.phase === 'setup';
   if (P.phase === 'setup') renderPlayers();
-  if (P.phase === 'pick'){ renderPick(); renderDur(); }
+  if (P.phase === 'pick' && M === 'word') renderPick();
   if (P.phase === 'play'){
     const p = P.players[P.cur];
     $('pWho').textContent = 'نوبت ' + (p ? p.n : '') + ' · ' + fa(P.secret.length) + ' حرفی';
@@ -313,7 +403,7 @@ function render(){
 
 /* ---------- دکمه‌ها ---------- */
 $('plAdd').onclick = () => { P.players.push({n: 'بازیکن ' + fa(P.players.length + 1), s: 0, lv: 4, done: false}); store.set('wg2', P); renderPlayers(); };
-$('plStart').onclick = () => { P.phase = 'pick'; if (P.cur >= P.players.length) P.cur = 0; pickWord(P.players[P.cur].lv); P.status = 'ready'; P.rows = []; send(); };
+$('plStart').onclick = () => { if ((P.mode || 'word') !== 'word'){ P.phase = 'pick'; prepMode(); send(); return; } P.phase = 'pick'; if (P.cur >= P.players.length) P.cur = 0; pickWord(P.players[P.cur].lv); P.status = 'ready'; P.rows = []; send(); };
 $('editPlayers').onclick = () => { if (P.status === 'play') return; P.phase = 'setup'; P.status = 'idle'; send(); };
 $('newWord').onclick = () => {
   const len = P.players[P.cur].lv, pool = [];
@@ -350,7 +440,7 @@ function renderDur(){
   [1, 1.5, 2, 3, 5].forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = fa(m).replace('.', '٫') + ' دقیقه'; b.setAttribute('aria-pressed', m === cur);
     b.onclick = () => { P.round = m * 60000; P.rem = P.round; P.tot = P.round; store.set('wg2', P); renderDur(); }; box.appendChild(b); });
   if (document.activeElement !== $('durIn')) $('durIn').value = cur;
-  $('go').textContent = 'شروع دور (' + mmss(ROUND()) + ')';
+  $('go').textContent = 'شروع دور (' + mmss(ROUND()) + ')'; $('gGo').textContent = 'شروع (' + mmss(ROUND()) + ')';
 }
 $('durIn').addEventListener('input', () => { const m = parseFloat($('durIn').value); if (!(m >= .5 && m <= 30)) return; P.round = Math.round(m * 60) * 1000; P.rem = P.round; P.tot = P.round; store.set('wg2', P); renderDur(); });
 $('pause').onclick = () => { if (P.run){ P.rem = remNow(); P.run = false; } else { P.run = true; P.deadline = Date.now() + P.rem; } send(); };
@@ -403,6 +493,186 @@ $('resetAll').onclick = () => {
   clearTimeout(confirm.r); confirm.r = 0; $('resetAll').textContent = 'مسابقه‌ی جدید';
   const names = P.players.map(p => p.n), keepRound = P.round, keepBg = P.bg; P = fresh(); P.round = keepRound; P.bg = keepBg; P.players = names.map(n => ({n, s: 0, lv: 4, done: false})); send();
 };
+
+/* ---------- بازی‌های دیگه ---------- */
+const TURN = ['word', 'hang', 'mime'];
+const curP = () => P.players[P.cur];
+function renderModes(){
+  const box = $('modes'); box.textContent = '';
+  MODES.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', (P.mode || 'word') === m.id);
+    const t = document.createElement('b'); t.textContent = m.n; const sm = document.createElement('small'); sm.textContent = m.d; b.append(t, sm);
+    b.onclick = () => { if (P.status === 'play') return; P.mode = m.id; P.phase = 'pick'; P.status = 'ready'; P.rows = []; P.hint = ''; P.reveal = false; P.last = null; P.run = false; P.rem = ROUND(); P.tot = ROUND();
+      if (m.id === 'word') pickWord(curP() ? curP().lv : 4); else prepMode(); send(); };
+    box.appendChild(b); });
+}
+function pickFromBank(min, max, cat){
+  const pool = [];
+  Object.keys(WORDS).forEach(c => { if (cat && cat !== 'همه' && c !== cat) return; WORDS[c].forEach(w => { const n = chars(w).length; if (n >= min && n <= max && !P.used.includes(chars(w).join(''))) pool.push([w, c]); }); });
+  if (!pool.length) Object.keys(WORDS).forEach(c => WORDS[c].forEach(w => { const n = chars(w).length; if (n >= min && n <= max) pool.push([w, c]); }));
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+const LEN = {hang: [4, 8], scr: [4, 7], mime: [3, 9]};
+function prepMode(){
+  const M = P.mode; P.status = 'ready'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
+  const cat = (P.g && P.g.pc) || 'همه';
+  if (M === 'hang' || M === 'scr' || M === 'mime'){ const [w, c] = pickFromBank(LEN[M][0], LEN[M][1], cat); P.g = {word: chars(w), cat: c, pc: cat, style: (P.g && P.g.style) || 'act', taboo: ''}; }
+  if (M === 'rid'){ const r = RIDDLES[Math.floor(Math.random() * RIDDLES.length)]; P.g = {a: r.a, h: r.h.slice()}; }
+  if (M === 'num'){ const q = NUMQ[Math.floor(Math.random() * NUMQ.length)]; P.g = {q: q.q, a: q.a, u: q.u, guesses: {}}; }
+  if (M === 'img') P.g = {imgId: P.g && P.g.imgId && M === 'img' ? P.g.imgId : '', ans: P.g && P.g.ans || '', level: 0};
+  fillPrep();
+}
+function fillPrep(){
+  const g = P.g || {};
+  $('gWord').value = (g.word || []).join(''); $('gTaboo').value = g.taboo || '';
+  $('rA').value = g.a || ''; for (let i = 0; i < 4; i++) $('rH' + i).value = (g.h || [])[i] || '';
+  $('nQIn').value = g.q || ''; $('nAIn').value = g.a ?? ''; $('nUIn').value = g.u || '';
+  $('iAns').value = g.ans || ''; $('gErr').textContent = '';
+}
+function pubG(){
+  const g = P.g || {}, M = P.mode, ended = P.status === 'won' || P.status === 'lost', live = P.status === 'play' || ended;
+  if (!live) return {};
+  if (M === 'hang') return {slots: g.word.map(ch => ended || g.guessed.includes(ch) ? ch : ''), wrong: g.wrong, lives: g.lives, max: 7};
+  if (M === 'scr') return {letters: ended ? [] : g.letters, fixed: ended ? g.word : g.fixed};
+  if (M === 'rid') return {hints: ended ? g.h : g.h.slice(0, g.shown), total: g.h.length};
+  if (M === 'mime') return {style: g.style, cat: g.showCat ? g.cat : '', len: g.showCat ? g.word.length : 0};
+  if (M === 'num'){ const list = Object.entries(g.guesses).filter(([i]) => P.players[i]).map(([i, v]) => ({n: P.players[i].n, v}));
+    return {q: g.q, u: g.u, n: list.length, rev: g.rev ? {a: g.a, list} : null}; }
+  if (M === 'img') return {imgId: g.imgId, level: g.level, total: 6, full: ended};
+  return {};
+}
+function finish(win, pts, reason){
+  P.rem = remNow(); P.run = false; P.reason = reason || '';
+  const ws = (win || []).filter(i => P.players[i]);
+  if (ws.length){
+    const arr = ws.map((i, k) => Array.isArray(pts) ? pts[k] : pts);
+    ws.forEach((i, k) => P.players[i].s += arr[k]);
+    P.status = 'won'; P.last = {who: [...new Set(ws.map(i => P.players[i].n))].join(' و '), pts: Math.max(...arr), up: false};
+  } else { P.status = 'lost'; P.last = null; }
+  if ($('autoSfx').checked){ P.mus = {i: ws.length ? 2 : (reason === 'time' ? 8 : 1), k: Date.now()}; P.vol = $('vol').value / 100; }
+  if (P.g && P.g.word) P.used.push(P.g.word.join(''));
+  send();
+}
+function ping(good){ if ($('pingSfx').checked){ P.ping = {c: good ? 1 : 0, p: 0, n: 1, k: Date.now()}; P.vol = $('vol').value / 100; } }
+function chipsOf(el, list, pressed, onPick){
+  el.textContent = ''; list.forEach(([key, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', key === pressed); b.onclick = () => onPick(key); el.appendChild(b); });
+}
+function renderG(){
+  const M = P.mode, g = P.g || {}, st = P.status, live = st === 'play', ended = st === 'won' || st === 'lost';
+  $('gTitle').textContent = MODE_N[M];
+  $('gWhoWrap').hidden = !TURN.includes(M) || live || ended;
+  chipsOf($('gWho'), P.players.map((p, i) => [i, p.n]), P.cur, i => { P.cur = i; send(); });
+  $('gPrep').hidden = live || ended; $('gPlay').hidden = !live; $('gDone').hidden = !ended;
+  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox'].forEach(id => $(id).hidden = true);
+  if (!live && !ended){
+    if (['hang', 'scr', 'mime'].includes(M)){
+      $('pWordBox').hidden = false; $('pMimeBox').hidden = M !== 'mime';
+      chipsOf($('gCats'), [['همه', 'همه'], ...Object.keys(WORDS).map(c => [c, c])], g.pc || 'همه', c => { P.g.pc = c; prepMode(); send(); });
+      $('gWordInfo').textContent = g.word ? fa(g.word.length) + ' حرف' + (g.cat ? ' · دسته: ' + g.cat : ' · کلمه‌ی دستی') : '';
+      chipsOf($('gStyle'), [['act', 'پانتومیم (بدون حرف)'], ['talk', 'توضیح با حرف']], g.style || 'act', v => { P.g.style = v; store.set('wg2', P); renderG(); });
+    }
+    if (M === 'rid') $('pRidBox').hidden = false;
+    if (M === 'num') $('pNumBox').hidden = false;
+    if (M === 'img'){ $('pImgBox').hidden = false; if (curImg && curImg.id === g.imgId){ $('iPrev').src = curImg.src; $('iPrev').style.display = 'block'; } else $('iPrev').style.display = 'none'; }
+    $('gShowCatWrap').hidden = !['hang', 'scr', 'mime'].includes(M);
+  }
+  if (live){
+    $('gAns').textContent = M === 'num' ? fa(g.a) + ' ' + (g.u || '') : (g.ans || '');
+    $('gTabooShow').textContent = M === 'mime' && g.taboo ? 'ممنوع: ' + g.taboo : '';
+    $('gPause').textContent = P.run ? 'توقف زمان' : 'ادامه‌ی زمان';
+    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox'].forEach(id => $(id).hidden = true);
+    if (M === 'hang'){ $('hBox').hidden = false; const kb = $('hKeys'); kb.textContent = '';
+      FA_KEYS.forEach(ch => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; const used = g.guessed.includes(ch) || g.wrong.includes(ch);
+        if (used) b.className = g.guessed.includes(ch) ? 'hit' : 'miss'; b.disabled = used; b.onclick = () => hangLetter(ch); kb.appendChild(b); }); }
+    if (M === 'scr') $('sBox').hidden = false;
+    if (M === 'rid'){ $('rBox').hidden = false; $('rNext').disabled = g.shown >= g.h.length; $('rNext').textContent = 'راهنمای بعدی (' + fa(g.shown) + ' از ' + fa(g.h.length) + ')'; }
+    if (M === 'num'){ $('nBox').hidden = false; const box = $('nGuesses');
+      if (box.children.length !== P.players.length || box.dataset.k !== P.players.map(p => p.n).join()){ box.textContent = ''; box.dataset.k = P.players.map(p => p.n).join();
+        P.players.forEach((p, i) => { const r = document.createElement('div'); r.className = 'ng'; const sp = document.createElement('span'); sp.textContent = p.n;
+          const inp = document.createElement('input'); inp.className = 'tin'; inp.type = 'number'; inp.inputMode = 'decimal'; inp.dir = 'ltr'; inp.value = g.guesses[i] ?? ''; inp.setAttribute('aria-label', 'جواب ' + p.n);
+          inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) delete P.g.guesses[i]; else P.g.guesses[i] = v; send(); };
+          r.append(sp, inp); box.appendChild(r); }); } }
+    if (M === 'img'){ $('iBox').hidden = false; $('iClear').disabled = g.level >= 5; $('iClear').textContent = 'واضح‌ترش کن (' + fa(g.level + 1) + ' از ۶)'; }
+    const winList = M === 'mime' ? P.players.map((p, i) => [i, p.n]).filter(([i]) => i !== P.cur) : P.players.map((p, i) => [i, p.n]);
+    $('gWinWrap').hidden = M === 'num' || M === 'hang';
+    $('gWinLabel').textContent = M === 'mime' ? 'کی حدس زد؟ (به اجراکننده و حدس‌زننده امتیاز می‌رسه)' : 'کی زودتر درست گفت؟';
+    chipsOf($('gWin'), winList, -1, i => winBy(i));
+    $('gReveal').disabled = P.reveal;
+  }
+  if (ended){
+    $('gResult').textContent = P.status === 'won' && P.last ? P.last.who + ' +' + fa(P.last.pts) + ' امتیاز' : (P.reason === 'time' ? 'وقت تموم شد' : 'کسی نگفت') + ' · جواب: ' + (g.ans || '');
+  }
+}
+function winBy(i){
+  const M = P.mode, g = P.g, frac = Math.max(0, remNow() / (P.tot || ROUND()));
+  if (M === 'scr') finish([i], Math.max(10, Math.round(10 + 40 * frac) - (g.help || 0) * 10));
+  else if (M === 'rid') finish([i], [50, 40, 30, 20][g.shown - 1] || 10);
+  else if (M === 'img') finish([i], [60, 50, 40, 30, 20, 10][g.level] || 10);
+  else if (M === 'mime') finish([P.cur, i], [30, 30]);
+}
+function hangLetter(ch){
+  const g = P.g; if (P.status !== 'play' || g.guessed.includes(ch) || g.wrong.includes(ch)) return;
+  if (g.word.includes(ch)){ g.guessed.push(ch); ping(true);
+    if (g.word.every(c => g.guessed.includes(c))) return finish([P.cur], 10 + g.lives * 10);
+  } else { g.wrong.push(ch); g.lives--; ping(false); if (g.lives <= 0) return finish([], 0); }
+  send();
+}
+$('hMinus').onclick = () => { if (P.status !== 'play') return; P.g.lives--; ping(false); if (P.g.lives <= 0) finish([], 0); else send(); };
+$('hSolved').onclick = () => { if (P.status === 'play') finish([P.cur], 10 + P.g.lives * 10); };
+$('sHelp').onclick = () => { const g = P.g; const i = g.fixed.findIndex(x => !x); if (i < 0) return; g.fixed[i] = g.word[i]; const k = g.letters.indexOf(g.word[i]); if (k >= 0) g.letters.splice(k, 1); g.help = (g.help || 0) + 1; send(); };
+$('sShuf').onclick = () => { P.g.letters = shuffle(P.g.letters); send(); };
+$('rNext').onclick = () => { if (P.g.shown < P.g.h.length){ P.g.shown++; send(); } };
+$('iClear').onclick = () => { if (P.g.level < 5){ P.g.level++; send(); } };
+$('nReveal').onclick = () => {
+  const g = P.g, ent = Object.entries(g.guesses).filter(([i]) => P.players[i]);
+  if (!ent.length){ $('gErr').textContent = 'هنوز جوابی ثبت نشده'; return; }
+  g.rev = true; const best = Math.min(...ent.map(([, v]) => Math.abs(v - g.a)));
+  const ws = ent.filter(([, v]) => Math.abs(v - g.a) === best).map(([i]) => +i);
+  finish(ws, best === 0 ? 100 : 50);
+};
+$('gLose').onclick = () => {
+  if (!confirm.gl){ confirm.gl = setTimeout(() => { confirm.gl = 0; $('gLose').textContent = 'کسی نگفت'; }, 3000); $('gLose').textContent = 'مطمئنی؟ دوباره بزن'; return; }
+  clearTimeout(confirm.gl); confirm.gl = 0; $('gLose').textContent = 'کسی نگفت'; if (P.mode === 'num'){ P.g.rev = true; } finish([], 0);
+};
+$('gReveal').onclick = () => { P.reveal = true; send(); };
+[['gAdd', 60000], ['gSub', -60000], ['gAdd30', 30000]].forEach(([id, ms]) => $(id).onclick = () => addTime(ms));
+$('gPause').onclick = () => $('pause').onclick();
+$('gRand').onclick = () => prepMode() || send();
+$('rRand').onclick = () => prepMode() || send();
+$('nRand').onclick = () => prepMode() || send();
+$('gNext').onclick = () => { if (TURN.includes(P.mode)) P.cur = (P.cur + 1) % P.players.length; P.rem = ROUND(); P.tot = ROUND(); P.run = false; prepMode(); send(); };
+$('gGo').onclick = () => {
+  const M = P.mode, g = P.g || {}; $('gErr').textContent = '';
+  if (['hang', 'scr', 'mime'].includes(M)){
+    const w = chars($('gWord').value); if (w.length < 2 || w.length > 12){ $('gErr').textContent = 'کلمه رو بنویس'; return; }
+    if (w.join('') !== (g.word || []).join('')) g.cat = '';
+    g.word = w; g.ans = w.join(''); g.taboo = $('gTaboo').value.trim(); g.showCat = $('gShowCat').checked && !!g.cat;
+    if (M === 'hang'){ g.guessed = []; g.wrong = []; g.lives = 7; }
+    if (M === 'scr'){ let l = shuffle(w); for (let k = 0; k < 5 && l.join('') === w.join(''); k++) l = shuffle(w); g.letters = l; g.fixed = w.map(() => ''); g.help = 0; }
+  }
+  if (M === 'rid'){ const a = $('rA').value.trim(), h = [0, 1, 2, 3].map(i => $('rH' + i).value.trim()).filter(Boolean); if (!a || !h.length){ $('gErr').textContent = 'جواب و دست‌کم یه راهنما لازمه'; return; } g.a = a; g.h = h; g.shown = 1; g.ans = a; }
+  if (M === 'num'){ const a = parseFloat($('nAIn').value); if (!$('nQIn').value.trim() || isNaN(a)){ $('gErr').textContent = 'سؤال و جواب عددی لازمه'; return; } g.q = $('nQIn').value.trim(); g.a = a; g.u = $('nUIn').value.trim(); g.guesses = {}; g.rev = false; g.ans = fa(a) + ' ' + g.u; $('nGuesses').textContent = ''; }
+  if (M === 'img'){ if (!curImg || curImg.id !== g.imgId){ $('gErr').textContent = 'اول یه عکس انتخاب کن'; return; } g.ans = $('iAns').value.trim(); g.level = 0; sync.publish('img', curImg, true); }
+  P.g = g; P.status = 'play'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
+  P.rem = ROUND(); P.tot = ROUND(); P.run = true; P.deadline = Date.now() + P.rem;
+  if ($('autoSfx').checked){ P.mus = {i: 0, k: Date.now()}; P.vol = $('vol').value / 100; }
+  send();
+};
+let curImg = null;
+$('iFile').addEventListener('change', async () => {
+  const f = $('iFile').files[0]; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), r = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * r); cv.height = Math.round(bmp.height * r);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    let q = .72, src = cv.toDataURL('image/jpeg', q); while (src.length > 450000 && q > .3){ q -= .12; src = cv.toDataURL('image/jpeg', q); }
+    curImg = {id: Math.random().toString(36).slice(2), src}; P.g = P.g || {}; P.g.imgId = curImg.id; P.g.level = 0;
+    $('iPrev').src = src; $('iPrev').style.display = 'block'; $('gErr').textContent = ''; store.set('wg2', P);
+    sync.publish('img', curImg, true);
+  } catch(e){ $('gErr').textContent = 'این عکس باز نشد؛ یه عکس دیگه امتحان کن'; }
+});
+['gWord', 'rA', 'rH0', 'rH1', 'rH2', 'rH3', 'nQIn', 'nAIn', 'nUIn', 'iAns', 'gTaboo'].forEach(id => $(id).addEventListener('input', () => {
+  const g = P.g || {}; if (id === 'gWord'){ const w = chars($(id).value); if (w.join('') !== (g.word || []).join('')){ g.word = w; g.cat = ''; $('gWordInfo').textContent = fa(w.length) + ' حرف · کلمه‌ی دستی'; } }
+  if (id === 'iAns') g.ans = $(id).value; if (id === 'gTaboo') g.taboo = $(id).value; P.g = g; store.set('wg2', P); }));
 
 /* ---------- موزیک ---------- */
 function renderMusic(){

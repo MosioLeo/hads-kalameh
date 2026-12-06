@@ -72,6 +72,37 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
 #timer{position:relative;--pct:100%;background:conic-gradient(var(--tc,var(--acc)) var(--pct),rgba(255,255,255,.07) 0) border-box;border:6px solid transparent;background-clip:padding-box,border-box}
 #timer::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--card);z-index:-1}
 #timer.low{--tc:#FF6A55}
+
+.st{display:flex;flex-direction:column;align-items:center;gap:3vh;width:100%}
+.slots{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center;--s:min(11vh,7vw)}
+.slots .tile{background:rgba(255,255,255,.04)}
+.slots .tile.c{animation:flip .55s ease both}
+.lives{display:flex;gap:1.2vw}.lives i{width:min(4.5vh,3vw);height:min(4.5vh,3vw);border-radius:50%;background:#5BE08A;box-shadow:0 0 18px rgba(91,224,138,.5);transition:background .4s,box-shadow .4s,transform .4s}
+.lives i.off{background:#3A1F1F;box-shadow:none;transform:scale(.7)}
+.wrong{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center;min-height:6vh}
+.wrong span{font-size:clamp(24px,3vw,56px);font-weight:900;color:#FF6A55;text-decoration:line-through;text-decoration-thickness:4px;animation:msgPop .5s}
+.pile{display:flex;gap:1.6vw;flex-wrap:wrap;justify-content:center;--s:min(12vh,8vw)}
+.pile .tile{background:#22304A;border-color:#3F5A8C;animation:float 3s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-6px) rotate(var(--r,0deg))}to{transform:translateY(6px) rotate(calc(var(--r,0deg) * -1))}}
+#rCards{display:flex;flex-direction:column;gap:1.6vh;width:min(70vw,1100px)}
+.rc{display:flex;gap:1.4vw;align-items:center;padding:1.6vh 2vw;border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:clamp(22px,2.6vw,52px);font-weight:800}
+.rc b{min-width:1.6em;height:1.6em;border-radius:50%;background:var(--acc);color:#1A1300;display:flex;align-items:center;justify-content:center;font-size:.8em}
+.rc.new{animation:slideIn .7s cubic-bezier(.2,.9,.3,1.2)}@keyframes slideIn{from{opacity:0;transform:translateX(-12vw) scale(.9)}to{opacity:1;transform:none}}
+.rc.lock{opacity:.35;border-style:dashed}
+.mimeBig{font-size:clamp(48px,8vw,170px);font-weight:900;color:var(--acc);text-shadow:0 0 50px rgba(242,193,78,.35);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.mimeSub{font-size:clamp(22px,2.6vw,52px);font-weight:700;color:var(--mute);text-align:center}
+.numQ{font-size:clamp(28px,3.6vw,72px);font-weight:900;text-align:center;max-width:70vw;line-height:1.3}
+.numInfo{font-size:clamp(18px,2vw,40px);color:var(--mute);font-weight:700}
+.line{position:relative;width:min(70vw,1100px);height:24vh;margin-top:2vh}
+.line::before{content:'';position:absolute;left:0;right:0;top:50%;height:6px;border-radius:3px;background:linear-gradient(90deg,#2A303B,#4A5263,#2A303B)}
+.mk{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.3em;font-weight:800;font-size:clamp(14px,1.4vw,28px);transition:left 1.2s cubic-bezier(.2,.9,.3,1)}
+.mk i{width:1.2em;height:1.2em;border-radius:50%;background:#4FB3FF;box-shadow:0 0 14px rgba(79,179,255,.6)}
+.mk span{white-space:nowrap}.mk.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + .6em))}.mk.dn{transform:translate(-50%,-.6em)}
+.mk.ans i{width:1.8em;height:1.8em;background:var(--acc);box-shadow:0 0 30px rgba(242,193,78,.8)}.mk.ans{color:var(--acc);z-index:2;flex-direction:column-reverse;transform:translate(-50%,calc(-100% + .9em));font-size:clamp(18px,2vw,40px)}
+.mk.best i{background:#5BE08A;box-shadow:0 0 24px rgba(91,224,138,.8)}
+#iCv.pop{animation:msgPop .5s}
+#iCv{width:min(62vw,calc(56vh * 1.6));height:auto;border-radius:20px;border:3px solid var(--line);background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -80,7 +111,7 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
 <canvas id="fx"></canvas><div id="flash"></div><div id="banner" hidden></div>
 <section id="tv">
   <div class="tvh">
-    <h1>حدس کلمه</h1>
+    <h1 id="title">حدس کلمه</h1>
     <div class="chip" id="turn">منتظر شروع…</div>
     <div id="timer" class="off">۲:۰۰</div>
     <div style="display:flex;gap:10px">
@@ -91,6 +122,12 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
   <div class="main">
     <div class="stage">
       <div id="tvGrid" style="--n:4"></div>
+      <div id="stHang" class="st" hidden><div class="slots" id="hSlots"></div><div class="lives" id="hLives"></div><div class="wrong" id="hWrong"></div></div>
+      <div id="stScr" class="st" hidden><div class="slots" id="sFixed"></div><div class="pile" id="sPile"></div></div>
+      <div id="stRid" class="st" hidden><div id="rCards"></div></div>
+      <div id="stMime" class="st" hidden><div class="mimeBig" id="mBig"></div><div class="mimeSub" id="mSub"></div></div>
+      <div id="stNum" class="st" hidden><div class="numQ" id="nQ"></div><div class="numInfo" id="nInfo"></div><div class="line" id="nLine" hidden></div></div>
+      <div id="stImg" class="st" hidden><canvas id="iCv" width="960" height="600"></canvas><div class="numInfo" id="iInfo"></div></div>
       <div id="tvMsg"></div>
       <div id="tvHint" hidden></div>
     </div>
@@ -166,23 +203,95 @@ function stepFx(){
 function effects(prev, S){
   if (!prev) return;
   const p = S.players[S.cur];
-  if (S.status === 'play' && prev.status !== 'play' && p) banner('نوبت ' + p.n + '!');
-  if (S.status === 'ready' && (prev.status !== 'ready' || prev.cur !== S.cur) && p) banner('آماده باش ' + p.n);
-  if (S.rows.length > prev.rows.length && S.status === 'play'){
+  if (S.status === 'play' && prev.status !== 'play') banner(['word', 'hang', 'mime'].includes(S.mode) && p ? 'نوبت ' + p.n + '!' : MODE_N[S.mode]);
+  if (S.status === 'ready' && (prev.status !== 'ready' || prev.cur !== S.cur || prev.mode !== S.mode)) banner(['word', 'hang', 'mime'].includes(S.mode) && p ? 'آماده باش ' + p.n : MODE_N[S.mode]);
+  if (S.mode === 'word' && S.rows.length > prev.rows.length && S.status === 'play'){
     const last = S.rows[S.rows.length - 1].m;
     if (!last.some(x => x === 'c' || x === 'p')) setTimeout(() => { const r = $('tvGrid').children[S.rows.length - 1]; if (r){ r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); } }, 700);
   }
   if (S.status === 'won' && prev.status !== 'won'){
-    const r = $('tvGrid').children[S.rows.length - 1];
+    const r = S.mode === 'word' ? $('tvGrid').children[S.rows.length - 1] : null;
     if (r) setTimeout(() => [...r.querySelectorAll('.tile')].forEach((t, i) => { t.style.animationDelay = (i * 90) + 'ms'; t.classList.remove('flip'); t.classList.add('win'); }), 800);
     setTimeout(() => { flash('good'); confetti(220); }, 900); setTimeout(() => confetti(120), 1700);
   }
-  if (S.status === 'lost' && prev.status !== 'lost'){ flash('bad'); const g = $('tvGrid'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
+  if (S.status === 'lost' && prev.status !== 'lost'){ flash('bad'); const g = document.querySelector('.stage'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
+}
+/* ---------- صفحه‌ی بازی‌های دیگه ---------- */
+const IMGS = {}; let imgDrawn = '';
+function tile(ch, cls){ const t = document.createElement('div'); t.className = 'tile' + (cls ? ' ' + cls : ''); t.textContent = ch || ''; return t; }
+function renderMode(S, prev){
+  const g = S.g || {}, same = prev && prev.mode === S.mode && prev.g ? prev.g : {};
+  ['Hang', 'Scr', 'Rid', 'Mime', 'Num', 'Img'].forEach(k => $('st' + k).hidden = true);
+  if (S.mode === 'hang'){
+    $('stHang').hidden = false;
+    const sl = $('hSlots'); sl.textContent = '';
+    (g.slots || []).forEach((ch, i) => { const fresh = ch && !(same.slots && same.slots[i]); const t = tile(ch, ch ? (fresh ? 'c' : '') : ''); if (ch && !fresh){ t.style.background = 'var(--c)'; t.style.borderColor = 'var(--c)'; t.style.color = '#fff'; } sl.appendChild(t); });
+    const lv = $('hLives'); lv.textContent = ''; for (let i = 0; i < (g.max || 7); i++){ const d = document.createElement('i'); if (i >= (g.lives ?? 7)) d.className = 'off'; lv.appendChild(d); }
+    const wr = $('hWrong'); wr.textContent = ''; (g.wrong || []).forEach(ch => { const sp = document.createElement('span'); sp.textContent = ch; wr.appendChild(sp); });
+    if ((g.wrong || []).length > (same.wrong || []).length){ const st = $('stHang'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+  }
+  if (S.mode === 'scr'){
+    $('stScr').hidden = false;
+    const fx = $('sFixed'); fx.textContent = ''; (g.fixed || []).forEach(ch => { const t = tile(ch || '؟', ch ? 'c' : ''); fx.appendChild(t); });
+    const pl = $('sPile'); pl.textContent = ''; (g.letters || []).forEach((ch, i) => { const t = tile(ch); t.style.setProperty('--r', ((i * 37) % 19 - 9) + 'deg'); t.style.animationDelay = (-i * .4) + 's'; pl.appendChild(t); });
+  }
+  if (S.mode === 'rid'){
+    $('stRid').hidden = false;
+    const box = $('rCards'), hs = g.hints || [], old = (same.hints || []).length; box.textContent = '';
+    for (let i = 0; i < (g.total || 4); i++){
+      const c = document.createElement('div'); c.className = 'rc' + (i < hs.length ? (i >= old ? ' new' : '') : ' lock');
+      const b = document.createElement('b'); b.textContent = fa(i + 1); c.append(b, i < hs.length ? hs[i] : 'راهنمای بعدی…'); box.appendChild(c);
+    }
+  }
+  if (S.mode === 'mime'){
+    $('stMime').hidden = false;
+    $('mBig').textContent = g.style === 'talk' ? 'توضیح بده!' : 'پانتومیم!';
+    $('mSub').textContent = (g.cat ? 'دسته: ' + g.cat : '') + (g.len ? ' · ' + fa(g.len) + ' حرف' : '');
+  }
+  if (S.mode === 'num'){
+    $('stNum').hidden = false;
+    $('nQ').textContent = g.q || '';
+    const rev = g.rev, line = $('nLine');
+    $('nInfo').textContent = rev ? 'جواب: ' + fa(rev.a) + ' ' + (g.u || '') : fa(g.n || 0) + ' نفر جواب دادن' + (g.u ? ' · واحد: ' + g.u : '');
+    line.hidden = !rev; line.textContent = '';
+    if (rev){
+      const vals = rev.list.map(x => x.v).concat(rev.a), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+      const pos = v => 6 + (v - lo) / span * 88;
+      const best = Math.min(...rev.list.map(x => Math.abs(x.v - rev.a)));
+      const mkA = document.createElement('div'); mkA.className = 'mk ans'; let flip = 0, nearN = 0; mkA.style.left = '50%'; const ia = document.createElement('i'); const la = document.createElement('span'); la.textContent = fa(rev.a); mkA.append(ia, la); line.appendChild(mkA);
+      rev.list.slice().sort((a, b) => a.v - b.v).forEach((x, k) => { const near = Math.abs(pos(x.v) - pos(rev.a)) < 9; const side = near ? 'dn' : (flip++ % 2 ? 'dn' : 'up'); const mk = document.createElement('div'); mk.className = 'mk ' + side + (Math.abs(x.v - rev.a) === best ? ' best' : ''); if (near){ mk.style.transform = 'translate(-50%, calc(-.6em + ' + (nearN * 1.7) + 'em))'; mk.dataset.stack = nearN++; } mk.style.left = '50%';
+        const i = document.createElement('i'), l = document.createElement('span'); l.textContent = x.n + ': ' + fa(x.v); if (mk.dataset.stack > 0) i.style.visibility = 'hidden'; mk.append(i, l); line.appendChild(mk);
+        requestAnimationFrame(() => requestAnimationFrame(() => mk.style.left = pos(x.v) + '%')); });
+      requestAnimationFrame(() => requestAnimationFrame(() => mkA.style.left = pos(rev.a) + '%'));
+    }
+  }
+  if (S.mode === 'img'){
+    $('stImg').hidden = false;
+    $('iInfo').textContent = IMGS[g.imgId] ? '' : (g.imgId ? 'در حال گرفتن عکس…' : 'منتظر عکس…');
+    drawImg(g);
+  }
+}
+function drawImg(g){
+  const cv = $('iCv'), c = cv.getContext('2d'), im = IMGS[g.imgId];
+  const key = g.imgId + ':' + g.level + ':' + (g.full ? 1 : 0); if (!im){ c.fillStyle = '#0E1117'; c.fillRect(0, 0, cv.width, cv.height); imgDrawn = ''; return; }
+  if (key === imgDrawn) return; imgDrawn = key;
+  const steps = [8, 14, 24, 40, 72, 140], lvl = Math.max(0, Math.min(5, g.level || 0));
+  const r = Math.min(cv.width / im.width, cv.height / im.height), w = im.width * r, h = im.height * r, x = (cv.width - w) / 2, y = (cv.height - h) / 2;
+  c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+  if (g.full){ c.imageSmoothingEnabled = true; c.drawImage(im, x, y, w, h); return; }
+  const sw = steps[lvl], sh = Math.max(1, Math.round(sw * h / w)), tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
+  tmp.getContext('2d').drawImage(im, 0, 0, sw, sh);
+  c.imageSmoothingEnabled = false; c.drawImage(tmp, 0, 0, sw, sh, x, y, w, h);
+  cv.classList.remove('pop'); void cv.offsetWidth; cv.classList.add('pop');
+}
+function gotImg(d){
+  if (!d || typeof d.id !== 'string' || typeof d.src !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(d.src) || d.src.length > 1500000) return;
+  const im = new Image(); im.onload = () => { IMGS[d.id] = im; if (tvS && tvS.mode === 'img' && tvS.g && tvS.g.imgId === d.id){ imgDrawn = ''; $('iInfo').textContent = ''; drawImg(tvS.g); } }; im.src = d.src;
 }
 function tvApply(d){
   const S = clean(d); if (!S) return;
   if (tvS && S.id === tvS.id && S.t <= tvS.t) return; // پیام تکراری از سرور دوم
-  const flipFrom = tvS && S.id === tvS.id && S.rows.length > tvS.rows.length ? tvS.rows.length : null;
+  const flipFrom = S.mode === 'word' && tvS && S.id === tvS.id && S.rows.length > tvS.rows.length ? tvS.rows.length : null;
   const first = lastMusK === null;
   if (first){ lastMusK = S.mus ? S.mus.k : 0; lastBgK = S.bg ? S.bg.k : 0; lastPingK = S.ping ? S.ping.k : 0;
     if (S.bg && S.bg.i >= 0){ CH.bg.vol = S.bgv; playOn('bg', BG[S.bg.i], true); showNow(S); } }
@@ -197,12 +306,24 @@ function tvApply(d){
   const prevS = tvS;
   tvS = S;
   running = S.timer.run && S.status === 'play'; frozen = S.timer.rem; deadline = Date.now() + S.timer.rem;
-  drawGrid($('tvGrid'), S, flipFrom, true);
+  $('title').textContent = MODE_N[S.mode];
+  document.querySelector('.legend').hidden = S.mode !== 'word';
+  $('tvGrid').hidden = S.mode !== 'word';
+  if (S.mode === 'word') drawGrid($('tvGrid'), S, flipFrom, true);
+  renderMode(S, prevS);
   if (flipFrom != null) [...$('tvGrid').children].slice(flipFrom).forEach(r => r.querySelector('.note').classList.add('in'));
   drawBoard(S);
   const p = S.players[S.cur];
-  $('turn').textContent = p ? 'نوبت ' + p.n + ' · ' + fa(S.len) + ' حرفی' : 'منتظر شروع…';
-  $('tvTry').innerHTML = 'فرصت <b></b> از ۶'; $('tvTry').querySelector('b').textContent = fa(S.rows.length);
+  const turnModes = ['word', 'hang', 'mime'];
+  $('turn').textContent = S.status === 'idle' ? 'منتظر شروع…' : turnModes.includes(S.mode) ? (p ? 'نوبت ' + p.n + (S.mode === 'word' ? ' · ' + fa(S.len) + ' حرفی' : '') : '') : 'همه می‌تونن جواب بدن';
+  const g = S.g || {}, tryEl = $('tvTry'); tryEl.hidden = false;
+  const setTry = (a, b, c) => { tryEl.innerHTML = a + ' <b></b> ' + c; tryEl.querySelector('b').textContent = b; };
+  if (S.mode === 'word') setTry('فرصت', fa(S.rows.length), 'از ۶');
+  else if (S.mode === 'hang') setTry('جون', fa(g.lives ?? 7), 'از ' + fa(g.max || 7));
+  else if (S.mode === 'rid') setTry('راهنما', fa((g.hints || []).length), 'از ' + fa(g.total || 4));
+  else if (S.mode === 'img') setTry('مرحله', fa((g.level || 0) + 1), 'از ' + fa(g.total || 6));
+  else if (S.mode === 'num') setTry('جواب‌ها', fa(g.n || 0), '');
+  else tryEl.hidden = true;
   const m = $('tvMsg'); m.className = '';
   if (S.status === 'won' && S.last){ m.textContent = 'آفرین ' + S.last.who + '! +' + fa(S.last.pts) + ' امتیاز' + (S.last.up ? ' · رفت سطح بعد' : ''); m.className = 'win'; }
   else if (S.status === 'lost'){ m.textContent = (S.reason === 'time' ? 'وقت تموم شد! ' : '') + 'جواب: ' + (S.answer || ''); m.className = 'lose'; }
@@ -224,7 +345,7 @@ $('fsBtn').onclick = async () => {
   try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(e){}
   try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch(e){}
 };
-const sync = connectSync((sub, d) => { if (sub === 'state') tvApply(d); }, up => setConn($('tvConn'), up, up ? 'وصل' : 'در حال اتصال…'));
+const sync = connectSync((sub, d) => { if (sub === 'state') tvApply(d); else if (sub === 'img') gotImg(d); }, up => setConn($('tvConn'), up, up ? 'وصل' : 'در حال اتصال…'));
 setInterval(() => sync.publish('tv', {at: Date.now()}, false), 8000);
 setTimeout(() => sync.publish('tv', {at: Date.now()}, false), 1500);
 }
