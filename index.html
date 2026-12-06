@@ -102,6 +102,27 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
 .mk.ans i{width:1.8em;height:1.8em;background:var(--acc);box-shadow:0 0 30px rgba(242,193,78,.8)}.mk.ans{color:var(--acc);z-index:2;flex-direction:column-reverse;transform:translate(-50%,calc(-100% + .9em));font-size:clamp(18px,2vw,40px)}
 .mk.best i{background:#5BE08A;box-shadow:0 0 24px rgba(91,224,138,.8)}
 #iCv.pop{animation:msgPop .5s}
+.qd{display:grid;grid-template-columns:repeat(10,1fr);gap:1.2vw;width:min(70vw,1100px)}
+.qd i{aspect-ratio:1;border-radius:50%;border:3px dashed var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:clamp(14px,1.6vw,32px);color:#0E1117;transition:background .4s,transform .4s}
+.qd i.y{background:#5BE08A;border:0}.qd i.n{background:#FF6A55;border:0}.qd i.m{background:#8A93A6;border:0}.qd i.new{animation:msgPop .5s}
+.qLast{font-size:clamp(48px,7vw,150px);font-weight:900;min-height:1.2em}.qLast.y{color:#5BE08A}.qLast.n{color:#FF6A55}.qLast.m{color:#8A93A6}
+.emoRow{display:flex;gap:2.4vw;flex-wrap:wrap;justify-content:center}
+.emoRow span{font-size:clamp(70px,11vw,220px);line-height:1.1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+.emoRow span.new{animation:emoIn .8s cubic-bezier(.2,.9,.3,1.4)}@keyframes emoIn{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.emoRow span.lock{width:1em;height:1em;border-radius:24px;border:4px dashed var(--line);font-size:clamp(70px,11vw,220px);color:var(--mute);display:flex;align-items:center;justify-content:center}
+.emoRow span.lock::after{content:'؟';font-size:.5em;font-weight:900}
+.pvRow{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;max-width:80vw}
+.pvRow span{padding:.3em .6em;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:clamp(28px,3.6vw,76px);font-weight:900}
+.pvRow span.h{min-width:3em;background:rgba(255,255,255,.04);border-style:dashed;color:var(--mute)}.pvRow span.new{animation:flip .55s ease both;border-color:var(--acc);color:var(--acc)}
+.tfS{font-size:clamp(30px,4vw,84px);font-weight:900;text-align:center;max-width:75vw;line-height:1.35}
+.tfCols{display:grid;grid-template-columns:1fr 1fr;gap:3vw;width:min(70vw,1100px)}
+.tfCols div{border-radius:24px;padding:2vh 2vw;background:var(--card);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1vh;font-size:clamp(18px,2vw,40px);font-weight:700;min-height:18vh;transition:border-color .5s,opacity .5s,transform .5s}
+.tfCols b{font-size:clamp(30px,3.4vw,72px)}.tfCols .yes b{color:#5BE08A}.tfCols .no b{color:#FF6A55}
+.tfCols div.right{border-color:var(--acc);box-shadow:0 0 50px rgba(242,193,78,.35);transform:scale(1.04)}.tfCols div.wrongc{opacity:.4}
+.oddG{display:grid;grid-template-columns:1fr 1fr;gap:2.4vh 2vw;width:min(72vw,1150px)}
+.oddG div{display:flex;align-items:center;gap:1.4vw;padding:3vh 2vw;border-radius:24px;background:var(--card);border:3px solid var(--line);font-size:clamp(30px,3.8vw,80px);font-weight:900;transition:opacity .6s,transform .6s,border-color .6s;animation:slideIn .6s cubic-bezier(.2,.9,.3,1.2) both}
+.oddG div b{min-width:1.4em;height:1.4em;border-radius:50%;background:var(--acc);color:#1A1300;display:flex;align-items:center;justify-content:center;font-size:.6em}
+.oddG div.odd{border-color:var(--acc);box-shadow:0 0 60px rgba(242,193,78,.45);transform:scale(1.06)}.oddG div.dim{opacity:.3}
 #iCv{width:min(62vw,calc(56vh * 1.6));height:auto;border-radius:20px;border:3px solid var(--line);background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -128,6 +149,11 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
       <div id="stMime" class="st" hidden><div class="mimeBig" id="mBig"></div><div class="mimeSub" id="mSub"></div></div>
       <div id="stNum" class="st" hidden><div class="numQ" id="nQ"></div><div class="numInfo" id="nInfo"></div><div class="line" id="nLine" hidden></div></div>
       <div id="stImg" class="st" hidden><canvas id="iCv" width="960" height="600"></canvas><div class="numInfo" id="iInfo"></div></div>
+      <div id="stQ20" class="st" hidden><div class="qLast" id="qLast"></div><div class="qd" id="qDots"></div><div class="numInfo" id="qInfo"></div></div>
+      <div id="stEmo" class="st" hidden><div class="emoRow" id="eRow"></div><div class="numInfo" id="eInfo"></div></div>
+      <div id="stProv" class="st" hidden><div class="pvRow" id="pvRow"></div></div>
+      <div id="stTf" class="st" hidden><div class="tfS" id="tfS"></div><div class="tfCols"><div class="yes" id="tfY"></div><div class="no" id="tfN"></div></div><div class="numInfo" id="tfX"></div></div>
+      <div id="stOdd" class="st" hidden><div class="oddG" id="oddG"></div><div class="numInfo" id="oddW"></div></div>
       <div id="tvMsg"></div>
       <div id="tvHint" hidden></div>
     </div>
@@ -221,7 +247,7 @@ const IMGS = {}; let imgDrawn = '';
 function tile(ch, cls){ const t = document.createElement('div'); t.className = 'tile' + (cls ? ' ' + cls : ''); t.textContent = ch || ''; return t; }
 function renderMode(S, prev){
   const g = S.g || {}, same = prev && prev.mode === S.mode && prev.g ? prev.g : {};
-  ['Hang', 'Scr', 'Rid', 'Mime', 'Num', 'Img'].forEach(k => $('st' + k).hidden = true);
+  ['Hang', 'Scr', 'Rid', 'Mime', 'Num', 'Img', 'Q20', 'Emo', 'Prov', 'Tf', 'Odd'].forEach(k => $('st' + k).hidden = true);
   if (S.mode === 'hang'){
     $('stHang').hidden = false;
     const sl = $('hSlots'); sl.textContent = '';
@@ -264,6 +290,43 @@ function renderMode(S, prev){
         requestAnimationFrame(() => requestAnimationFrame(() => mk.style.left = pos(x.v) + '%')); });
       requestAnimationFrame(() => requestAnimationFrame(() => mkA.style.left = pos(rev.a) + '%'));
     }
+  }
+  if (S.mode === 'q20'){
+    $('stQ20').hidden = false;
+    const a = g.asks || [], old = (same.asks || []).length, box = $('qDots'); box.textContent = '';
+    for (let i = 0; i < (g.max || 20); i++){ const d = document.createElement('i'); if (i < a.length){ d.className = a[i] + (i >= old ? ' new' : ''); d.textContent = {y: '✓', n: '✕', m: '؟'}[a[i]]; } else d.textContent = ''; box.appendChild(d); }
+    const ql = $('qLast'), last = a[a.length - 1];
+    ql.className = 'qLast' + (last && a.length > old ? ' ' + last : ''); ql.textContent = last && a.length > old ? {y: 'بله!', n: 'نه!', m: 'نمی‌شه گفت'}[last] : (a.length ? '' : 'سؤال بله یا نه بپرسید');
+    if (last && a.length > old) pop(ql);
+    $('qInfo').textContent = [g.cat ? 'دسته: ' + g.cat : '', g.len ? fa(g.len) + ' حرف' : ''].filter(Boolean).join(' · ');
+  }
+  if (S.mode === 'emo'){
+    $('stEmo').hidden = false;
+    const e = g.e || [], old = (same.e || []).length, row = $('eRow'); row.textContent = '';
+    for (let i = 0; i < (g.total || e.length); i++){ const sp = document.createElement('span'); if (i < e.length){ sp.textContent = e[i]; if (i >= old) sp.className = 'new'; } else sp.className = 'lock'; row.appendChild(sp); }
+    $('eInfo').textContent = g.cat ? 'دسته: ' + g.cat : '';
+  }
+  if (S.mode === 'prov'){
+    $('stProv').hidden = false;
+    const w = g.w || [], ow = same.w || [], row = $('pvRow'); row.textContent = '';
+    w.forEach((x, i) => { const sp = document.createElement('span'); if (x){ sp.textContent = x; if (!ow[i] && ow.length) sp.className = 'new'; } else { sp.className = 'h'; sp.textContent = '؟'; } row.appendChild(sp); });
+  }
+  if (S.mode === 'tf'){
+    $('stTf').hidden = false;
+    $('tfS').textContent = g.s || '';
+    const r = g.rev, Y = $('tfY'), N = $('tfN');
+    const fill = (el, title, names, cls) => { el.textContent = ''; const b = document.createElement('b'); b.textContent = title; el.appendChild(b);
+      if (r){ const s = document.createElement('div'); s.style.cssText = 'border:0;background:none;padding:0;min-height:0;font-size:inherit'; s.textContent = names.length ? names.join('، ') : '—'; el.appendChild(s); }
+      el.className = cls + (r ? (cls === (r.a ? 'yes' : 'no') ? ' right' : ' wrongc') : ''); };
+    fill(Y, 'درست', r ? r.yes : [], 'yes'); fill(N, 'غلط', r ? r.no : [], 'no');
+    $('tfX').textContent = r ? (r.x || '') : fa(g.n || 0) + ' نفر رأی دادن';
+  }
+  if (S.mode === 'odd'){
+    $('stOdd').hidden = false;
+    const box = $('oddG'), was = same.i && same.i.join() === (g.i || []).join(); box.textContent = '';
+    (g.i || []).forEach((x, k) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = fa(k + 1); d.append(b, x);
+      if (g.o >= 0) d.className = k === g.o ? 'odd' : 'dim'; if (was) d.style.animation = 'none'; else d.style.animationDelay = (k * 120) + 'ms'; box.appendChild(d); });
+    $('oddW').textContent = g.o >= 0 ? g.w || '' : 'کدوم یکی به بقیه نمی‌خوره؟';
   }
   if (S.mode === 'img'){
     $('stImg').hidden = false;
@@ -323,6 +386,10 @@ function tvApply(d){
   else if (S.mode === 'rid') setTry('راهنما', fa((g.hints || []).length), 'از ' + fa(g.total || 4));
   else if (S.mode === 'img') setTry('مرحله', fa((g.level || 0) + 1), 'از ' + fa(g.total || 6));
   else if (S.mode === 'num') setTry('جواب‌ها', fa(g.n || 0), '');
+  else if (S.mode === 'q20') setTry('سؤال', fa((g.asks || []).length), 'از ' + fa(g.max || 20));
+  else if (S.mode === 'emo') setTry('شکلک', fa((g.e || []).length), 'از ' + fa(g.total || 0));
+  else if (S.mode === 'prov') setTry('کلمه', fa((g.w || []).filter(Boolean).length), 'از ' + fa(g.total || 0));
+  else if (S.mode === 'tf') setTry('رأی', fa(g.n || 0), '');
   else tryEl.hidden = true;
   const m = $('tvMsg'); m.className = '';
   if (S.status === 'won' && S.last){ m.textContent = 'آفرین ' + S.last.who + '! +' + fa(S.last.pts) + ' امتیاز' + (S.last.up ? ' · رفت سطح بعد' : ''); m.className = 'win'; }

@@ -142,6 +142,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
         <input id="iAns" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="جواب (مثلاً: برج آزادی)">
         <p class="hint">عکس از راه همون سرور عمومی پیام به تلویزیون می‌رسه؛ عکس خصوصی نذار.</p>
       </div>
+      <div id="pEmoBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="in"><input id="eE" class="tin" autocomplete="off" dir="ltr" placeholder="شکلک‌ها با فاصله: 🐟 🌿 🍚"><button type="button" id="eRand">یکی دیگه</button></div>
+        <input id="eA" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="جواب">
+        <input id="eC" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="دسته (مثلاً فیلم یا ضرب‌المثل، اختیاری)">
+      </div>
+      <div id="pProvBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="in"><input id="pvT" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="ضرب‌المثل کامل"><button type="button" id="pvRand">یکی دیگه</button></div>
+        <label>چند کلمه‌ی اولش از اول پیدا باشه؟</label><div class="chips" id="pvK"></div>
+      </div>
+      <div id="pTfBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="in"><input id="tS" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="جمله"><button type="button" id="tRand">یکی دیگه</button></div>
+        <div class="chips" id="tA"></div>
+        <input id="tX" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="توضیح کوتاه (بعد از جواب نشون داده می‌شه، اختیاری)">
+      </div>
+      <div id="pOddBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="btns"><input id="o0" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="۱"><input id="o1" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="۲"><input id="o2" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="۳"><input id="o3" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="۴"></div>
+        <label>کدوم فرق داره؟</label><div class="chips" id="oO"></div>
+        <div class="in"><input id="oW" class="tin" autocomplete="off" lang="fa" dir="rtl" placeholder="چرا؟ (اختیاری)"><button type="button" id="oRand">یکی دیگه</button></div>
+      </div>
       <label class="chk" id="gShowCatWrap"><input type="checkbox" id="gShowCat"> اسم دسته روی تلویزیون</label>
       <p class="hint" id="gErr" style="color:#FF8E7A"></p>
       <button type="button" class="pri goBtn" id="gGo" style="min-height:58px;font-size:20px">شروع</button>
@@ -162,6 +181,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <div id="nBox" style="display:flex;flex-direction:column;gap:8px"><label>جواب هر نفر</label><div id="nGuesses" style="display:flex;flex-direction:column;gap:6px"></div>
         <button type="button" class="ok" id="nReveal">نمایش جواب و برنده</button></div>
       <div id="iBox" class="btns"><button type="button" id="iClear" class="wide">واضح‌ترش کن</button></div>
+      <div id="qBox" style="display:flex;flex-direction:column;gap:8px"><label id="qCount"></label>
+        <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="ok" id="qY">بله</button><button type="button" class="danger" id="qN">نه</button><button type="button" id="qM">نمی‌شه گفت</button></div>
+        <button type="button" id="qUndo">پاک کردن آخری</button></div>
+      <div id="eBox" class="btns"><button type="button" id="eNext" class="wide">شکلک بعدی</button></div>
+      <div id="pvBox" class="btns"><button type="button" id="pvNext" class="wide">یه کلمه‌ی دیگه رو کن</button></div>
+      <div id="tBox" style="display:flex;flex-direction:column;gap:8px"><label>رأی هر نفر</label><div id="tVotes" style="display:flex;flex-direction:column;gap:6px"></div>
+        <button type="button" class="ok" id="tReveal">نمایش جواب</button></div>
       <div id="gWinWrap"><label id="gWinLabel">کی درست گفت؟</label><div class="chips" id="gWin"></div></div>
       <div class="btns"><button type="button" id="gReveal">جواب روی تلویزیون</button><button type="button" class="danger" id="gLose">کسی نگفت</button></div>
     </div>
@@ -511,13 +537,20 @@ function pickFromBank(min, max, cat){
   if (!pool.length) Object.keys(WORDS).forEach(c => WORDS[c].forEach(w => { const n = chars(w).length; if (n >= min && n <= max) pool.push([w, c]); }));
   return pool[Math.floor(Math.random() * pool.length)];
 }
-const LEN = {hang: [4, 8], scr: [4, 7], mime: [3, 9]};
+const LEN = {hang: [4, 8], scr: [4, 7], mime: [3, 9], q20: [3, 9]};
+const WB = ['hang', 'scr', 'mime', 'q20'];
+const chars2w = s => s.trim().split(/\s+/).filter(Boolean);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
 function prepMode(){
   const M = P.mode; P.status = 'ready'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
   const cat = (P.g && P.g.pc) || 'همه';
-  if (M === 'hang' || M === 'scr' || M === 'mime'){ const [w, c] = pickFromBank(LEN[M][0], LEN[M][1], cat); P.g = {word: chars(w), cat: c, pc: cat, style: (P.g && P.g.style) || 'act', taboo: ''}; }
+  if (WB.includes(M)){ const [w, c] = pickFromBank(LEN[M][0], LEN[M][1], cat); P.g = {word: chars(w), cat: c, pc: cat, style: (P.g && P.g.style) || 'act', taboo: ''}; }
   if (M === 'rid'){ const r = RIDDLES[Math.floor(Math.random() * RIDDLES.length)]; P.g = {a: r.a, h: r.h.slice()}; }
   if (M === 'num'){ const q = NUMQ[Math.floor(Math.random() * NUMQ.length)]; P.g = {q: q.q, a: q.a, u: q.u, guesses: {}}; }
+  if (M === 'emo'){ const q = pickOne(EMOJIS); P.g = {e: q.e.slice(), a: q.a, c: q.c}; }
+  if (M === 'prov'){ const s = pickOne(PROVERBS); P.g = {t: s, k: chars2w(s).length > 5 ? 2 : 1}; }
+  if (M === 'tf'){ const q = pickOne(TFQ); P.g = {s: q.s, a: q.a, x: q.x, votes: {}}; }
+  if (M === 'odd'){ const q = pickOne(ODDQ); P.g = {i: q.i.slice(), o: q.o, w: q.w}; }
   if (M === 'img') P.g = {imgId: P.g && P.g.imgId && M === 'img' ? P.g.imgId : '', ans: P.g && P.g.ans || '', level: 0};
   fillPrep();
 }
@@ -527,6 +560,10 @@ function fillPrep(){
   $('rA').value = g.a || ''; for (let i = 0; i < 4; i++) $('rH' + i).value = (g.h || [])[i] || '';
   $('nQIn').value = g.q || ''; $('nAIn').value = g.a ?? ''; $('nUIn').value = g.u || '';
   $('iAns').value = g.ans || ''; $('gErr').textContent = '';
+  if (P.mode === 'emo'){ $('eE').value = (g.e || []).join(' '); $('eA').value = g.a || ''; $('eC').value = g.c || ''; }
+  if (P.mode === 'prov') $('pvT').value = g.t || '';
+  if (P.mode === 'tf'){ $('tS').value = g.s || ''; $('tX').value = g.x || ''; }
+  if (P.mode === 'odd'){ for (let k = 0; k < 4; k++) $('o' + k).value = (g.i || [])[k] || ''; $('oW').value = g.w || ''; }
 }
 function pubG(){
   const g = P.g || {}, M = P.mode, ended = P.status === 'won' || P.status === 'lost', live = P.status === 'play' || ended;
@@ -538,6 +575,12 @@ function pubG(){
   if (M === 'num'){ const list = Object.entries(g.guesses).filter(([i]) => P.players[i]).map(([i, v]) => ({n: P.players[i].n, v}));
     return {q: g.q, u: g.u, n: list.length, rev: g.rev ? {a: g.a, list} : null}; }
   if (M === 'img') return {imgId: g.imgId, level: g.level, total: 6, full: ended};
+  if (M === 'q20') return {asks: g.asks, max: 20, cat: g.showCat ? g.cat : '', len: g.showCat ? g.word.length : 0};
+  if (M === 'emo') return {e: ended ? g.e : g.e.slice(0, g.shown), total: g.e.length, cat: g.c || ''};
+  if (M === 'prov') return {w: g.w.map((x, i) => ended || i < g.shown ? x : ''), total: g.w.length};
+  if (M === 'tf'){ const v = Object.entries(g.votes).filter(([i]) => P.players[i]);
+    return {s: g.s, n: v.length, rev: g.rev ? {a: g.a, x: g.x || '', yes: v.filter(([, x]) => x === 1).map(([i]) => P.players[i].n), no: v.filter(([, x]) => x === 0).map(([i]) => P.players[i].n)} : null}; }
+  if (M === 'odd') return {i: g.i, o: ended ? g.o : -1, w: ended ? g.w || '' : ''};
   return {};
 }
 function finish(win, pts, reason){
@@ -562,9 +605,9 @@ function renderG(){
   $('gWhoWrap').hidden = !TURN.includes(M) || live || ended;
   chipsOf($('gWho'), P.players.map((p, i) => [i, p.n]), P.cur, i => { P.cur = i; send(); });
   $('gPrep').hidden = live || ended; $('gPlay').hidden = !live; $('gDone').hidden = !ended;
-  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox'].forEach(id => $(id).hidden = true);
+  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox', 'pEmoBox', 'pProvBox', 'pTfBox', 'pOddBox'].forEach(id => $(id).hidden = true);
   if (!live && !ended){
-    if (['hang', 'scr', 'mime'].includes(M)){
+    if (WB.includes(M)){
       $('pWordBox').hidden = false; $('pMimeBox').hidden = M !== 'mime';
       chipsOf($('gCats'), [['همه', 'همه'], ...Object.keys(WORDS).map(c => [c, c])], g.pc || 'همه', c => { P.g.pc = c; prepMode(); send(); });
       $('gWordInfo').textContent = g.word ? fa(g.word.length) + ' حرف' + (g.cat ? ' · دسته: ' + g.cat : ' · کلمه‌ی دستی') : '';
@@ -573,13 +616,17 @@ function renderG(){
     if (M === 'rid') $('pRidBox').hidden = false;
     if (M === 'num') $('pNumBox').hidden = false;
     if (M === 'img'){ $('pImgBox').hidden = false; if (curImg && curImg.id === g.imgId){ $('iPrev').src = curImg.src; $('iPrev').style.display = 'block'; } else $('iPrev').style.display = 'none'; }
-    $('gShowCatWrap').hidden = !['hang', 'scr', 'mime'].includes(M);
+    if (M === 'emo') $('pEmoBox').hidden = false;
+    if (M === 'prov'){ $('pProvBox').hidden = false; const n = chars2w($('pvT').value).length; chipsOf($('pvK'), [1, 2, 3, 4, 5].filter(k => k < Math.max(2, n)).map(k => [k, fa(k)]), g.k || 1, k => { P.g.k = k; store.set('wg2', P); renderG(); }); }
+    if (M === 'tf'){ $('pTfBox').hidden = false; chipsOf($('tA'), [[1, 'جواب: درست'], [0, 'جواب: غلط']], g.a ?? 1, v => { P.g.a = v; store.set('wg2', P); renderG(); }); }
+    if (M === 'odd'){ $('pOddBox').hidden = false; chipsOf($('oO'), [0, 1, 2, 3].map(k => [k, fa(k + 1)]), g.o ?? 0, v => { P.g.o = v; store.set('wg2', P); renderG(); }); }
+    $('gShowCatWrap').hidden = !WB.includes(M);
   }
   if (live){
-    $('gAns').textContent = M === 'num' ? fa(g.a) + ' ' + (g.u || '') : (g.ans || '');
+    $('gAns').textContent = M === 'num' ? fa(g.a) + ' ' + (g.u || '') : (g.ans || '') + (M === 'odd' && g.w ? ' · ' + g.w : '');
     $('gTabooShow').textContent = M === 'mime' && g.taboo ? 'ممنوع: ' + g.taboo : '';
     $('gPause').textContent = P.run ? 'توقف زمان' : 'ادامه‌ی زمان';
-    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox'].forEach(id => $(id).hidden = true);
+    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox', 'qBox', 'eBox', 'pvBox', 'tBox'].forEach(id => $(id).hidden = true);
     if (M === 'hang'){ $('hBox').hidden = false; const kb = $('hKeys'); kb.textContent = '';
       FA_KEYS.forEach(ch => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; const used = g.guessed.includes(ch) || g.wrong.includes(ch);
         if (used) b.className = g.guessed.includes(ch) ? 'hit' : 'miss'; b.disabled = used; b.onclick = () => hangLetter(ch); kb.appendChild(b); }); }
@@ -592,8 +639,14 @@ function renderG(){
           inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) delete P.g.guesses[i]; else P.g.guesses[i] = v; send(); };
           r.append(sp, inp); box.appendChild(r); }); } }
     if (M === 'img'){ $('iBox').hidden = false; $('iClear').disabled = g.level >= 5; $('iClear').textContent = 'واضح‌ترش کن (' + fa(g.level + 1) + ' از ۶)'; }
+    if (M === 'q20'){ $('qBox').hidden = false; $('qCount').textContent = 'سؤال‌ها: ' + fa(g.asks.length) + ' از ۲۰'; ['qY', 'qN', 'qM'].forEach(id => $(id).disabled = g.asks.length >= 20); $('qUndo').disabled = !g.asks.length; }
+    if (M === 'emo'){ $('eBox').hidden = false; $('eNext').disabled = g.shown >= g.e.length; $('eNext').textContent = 'شکلک بعدی (' + fa(g.shown) + ' از ' + fa(g.e.length) + ')'; }
+    if (M === 'prov'){ $('pvBox').hidden = false; $('pvNext').disabled = g.shown >= g.w.length - 1; $('pvNext').textContent = 'یه کلمه‌ی دیگه رو کن (' + fa(g.w.length - g.shown) + ' تا مونده)'; }
+    if (M === 'tf'){ $('tBox').hidden = false; const box = $('tVotes'); box.textContent = '';
+      P.players.forEach((p, i) => { const r = document.createElement('div'); r.className = 'ng'; const sp = document.createElement('span'); sp.textContent = p.n; const ch = document.createElement('div'); ch.className = 'chips';
+        chipsOf(ch, [[1, 'درست'], [0, 'غلط']], g.votes[i] ?? -1, v => { if (P.g.votes[i] === v) delete P.g.votes[i]; else P.g.votes[i] = v; send(); }); r.append(sp, ch); box.appendChild(r); }); }
     const winList = M === 'mime' ? P.players.map((p, i) => [i, p.n]).filter(([i]) => i !== P.cur) : P.players.map((p, i) => [i, p.n]);
-    $('gWinWrap').hidden = M === 'num' || M === 'hang';
+    $('gWinWrap').hidden = M === 'num' || M === 'hang' || M === 'tf';
     $('gWinLabel').textContent = M === 'mime' ? 'کی حدس زد؟ (به اجراکننده و حدس‌زننده امتیاز می‌رسه)' : 'کی زودتر درست گفت؟';
     chipsOf($('gWin'), winList, -1, i => winBy(i));
     $('gReveal').disabled = P.reveal;
@@ -608,6 +661,10 @@ function winBy(i){
   else if (M === 'rid') finish([i], [50, 40, 30, 20][g.shown - 1] || 10);
   else if (M === 'img') finish([i], [60, 50, 40, 30, 20, 10][g.level] || 10);
   else if (M === 'mime') finish([P.cur, i], [30, 30]);
+  else if (M === 'q20') finish([i], 10 + 2 * Math.max(0, 20 - g.asks.length));
+  else if (M === 'emo') finish([i], [50, 40, 30, 20][g.shown - 1] || 10);
+  else if (M === 'prov') finish([i], Math.min(60, 20 + 10 * (g.w.length - g.shown)));
+  else if (M === 'odd') finish([i], Math.max(10, Math.round(10 + 40 * frac)));
 }
 function hangLetter(ch){
   const g = P.g; if (P.status !== 'play' || g.guessed.includes(ch) || g.wrong.includes(ch)) return;
@@ -631,26 +688,43 @@ $('nReveal').onclick = () => {
 };
 $('gLose').onclick = () => {
   if (!confirm.gl){ confirm.gl = setTimeout(() => { confirm.gl = 0; $('gLose').textContent = 'کسی نگفت'; }, 3000); $('gLose').textContent = 'مطمئنی؟ دوباره بزن'; return; }
-  clearTimeout(confirm.gl); confirm.gl = 0; $('gLose').textContent = 'کسی نگفت'; if (P.mode === 'num'){ P.g.rev = true; } finish([], 0);
+  clearTimeout(confirm.gl); confirm.gl = 0; $('gLose').textContent = 'کسی نگفت'; if (P.mode === 'num' || P.mode === 'tf'){ P.g.rev = true; } finish([], 0);
 };
 $('gReveal').onclick = () => { P.reveal = true; send(); };
 [['gAdd', 60000], ['gSub', -60000], ['gAdd30', 30000]].forEach(([id, ms]) => $(id).onclick = () => addTime(ms));
 $('gPause').onclick = () => $('pause').onclick();
 $('gRand').onclick = () => prepMode() || send();
+['eRand', 'pvRand', 'tRand', 'oRand'].forEach(id => $(id).onclick = () => prepMode() || send());
+const ask = v => { if (P.status !== 'play' || P.g.asks.length >= 20) return; P.g.asks.push(v); ping(v !== 'n'); send(); };
+$('qY').onclick = () => ask('y'); $('qN').onclick = () => ask('n'); $('qM').onclick = () => ask('m');
+$('qUndo').onclick = () => { if (P.status === 'play' && P.g.asks.length){ P.g.asks.pop(); send(); } };
+$('eNext').onclick = () => { if (P.g.shown < P.g.e.length){ P.g.shown++; send(); } };
+$('pvNext').onclick = () => { if (P.g.shown < P.g.w.length - 1){ P.g.shown++; send(); } };
+$('tReveal').onclick = () => {
+  const g = P.g, v = Object.entries(g.votes).filter(([i]) => P.players[i]);
+  if (!v.length){ $('gErr').textContent = 'هنوز رأیی ثبت نشده'; return; }
+  g.rev = true; finish(v.filter(([, x]) => x === g.a).map(([i]) => +i), 20);
+};
 $('rRand').onclick = () => prepMode() || send();
 $('nRand').onclick = () => prepMode() || send();
 $('gNext').onclick = () => { if (TURN.includes(P.mode)) P.cur = (P.cur + 1) % P.players.length; P.rem = ROUND(); P.tot = ROUND(); P.run = false; prepMode(); send(); };
 $('gGo').onclick = () => {
   const M = P.mode, g = P.g || {}; $('gErr').textContent = '';
-  if (['hang', 'scr', 'mime'].includes(M)){
+  if (WB.includes(M)){
     const w = chars($('gWord').value); if (w.length < 2 || w.length > 12){ $('gErr').textContent = 'کلمه رو بنویس'; return; }
     if (w.join('') !== (g.word || []).join('')) g.cat = '';
     g.word = w; g.ans = w.join(''); g.taboo = $('gTaboo').value.trim(); g.showCat = $('gShowCat').checked && !!g.cat;
     if (M === 'hang'){ g.guessed = []; g.wrong = []; g.lives = 7; }
+    if (M === 'q20') g.asks = [];
     if (M === 'scr'){ let l = shuffle(w); for (let k = 0; k < 5 && l.join('') === w.join(''); k++) l = shuffle(w); g.letters = l; g.fixed = w.map(() => ''); g.help = 0; }
   }
   if (M === 'rid'){ const a = $('rA').value.trim(), h = [0, 1, 2, 3].map(i => $('rH' + i).value.trim()).filter(Boolean); if (!a || !h.length){ $('gErr').textContent = 'جواب و دست‌کم یه راهنما لازمه'; return; } g.a = a; g.h = h; g.shown = 1; g.ans = a; }
   if (M === 'num'){ const a = parseFloat($('nAIn').value); if (!$('nQIn').value.trim() || isNaN(a)){ $('gErr').textContent = 'سؤال و جواب عددی لازمه'; return; } g.q = $('nQIn').value.trim(); g.a = a; g.u = $('nUIn').value.trim(); g.guesses = {}; g.rev = false; g.ans = fa(a) + ' ' + g.u; $('nGuesses').textContent = ''; }
+  if (M === 'emo'){ const e = $('eE').value.trim().split(/\s+/).filter(Boolean), a = $('eA').value.trim(); if (!e.length || !a){ $('gErr').textContent = 'شکلک‌ها و جواب لازمه'; return; } g.e = e.slice(0, 8); g.a = a; g.c = $('eC').value.trim(); g.shown = 1; g.ans = a; }
+  if (M === 'prov'){ const w = chars2w($('pvT').value); if (w.length < 2){ $('gErr').textContent = 'ضرب‌المثل رو کامل بنویس'; return; } g.t = w.join(' '); g.w = w; g.shown = Math.min(g.k || 1, w.length - 1); g.ans = g.t; }
+  if (M === 'tf'){ const s = $('tS').value.trim(); if (!s){ $('gErr').textContent = 'جمله رو بنویس'; return; } g.s = s; g.x = $('tX').value.trim(); g.a = g.a ?? 1; g.votes = {}; g.rev = false; g.ans = g.a ? 'درست' : 'غلط'; }
+  if (M === 'odd'){ const it = [0, 1, 2, 3].map(k => $('o' + k).value.trim()); if (it.some(x => !x)){ $('gErr').textContent = 'هر ۴ گزینه رو بنویس'; return; }
+    const oddV = it[g.o ?? 0], sh = shuffle(it); g.i = sh; g.o = sh.indexOf(oddV); g.w = $('oW').value.trim(); g.ans = oddV; }
   if (M === 'img'){ if (!curImg || curImg.id !== g.imgId){ $('gErr').textContent = 'اول یه عکس انتخاب کن'; return; } g.ans = $('iAns').value.trim(); g.level = 0; sync.publish('img', curImg, true); }
   P.g = g; P.status = 'play'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
   P.rem = ROUND(); P.tot = ROUND(); P.run = true; P.deadline = Date.now() + P.rem;
@@ -670,6 +744,7 @@ $('iFile').addEventListener('change', async () => {
     sync.publish('img', curImg, true);
   } catch(e){ $('gErr').textContent = 'این عکس باز نشد؛ یه عکس دیگه امتحان کن'; }
 });
+['pvT'].forEach(id => $(id).addEventListener('input', () => { if (P.mode === 'prov') renderG(); }));
 ['gWord', 'rA', 'rH0', 'rH1', 'rH2', 'rH3', 'nQIn', 'nAIn', 'nUIn', 'iAns', 'gTaboo'].forEach(id => $(id).addEventListener('input', () => {
   const g = P.g || {}; if (id === 'gWord'){ const w = chars($(id).value); if (w.join('') !== (g.word || []).join('')){ g.word = w; g.cat = ''; $('gWordInfo').textContent = fa(w.length) + ' حرف · کلمه‌ی دستی'; } }
   if (id === 'iAns') g.ans = $(id).value; if (id === 'gTaboo') g.taboo = $(id).value; P.g = g; store.set('wg2', P); }));
