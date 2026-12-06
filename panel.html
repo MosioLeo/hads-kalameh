@@ -201,6 +201,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
         <div id="lgPrev" style="padding:10px 12px;border-radius:12px;background:#0E1117;border:2px solid var(--line);line-height:1.7"></div>
         <button type="button" id="lgRand">یه معمای دیگه</button>
       </div>
+      <div id="pStBox" style="display:flex;flex-direction:column;gap:8px">
+        <label>سختی</label><div class="chips" id="syLv"></div>
+        <div id="syPrev" style="padding:10px 12px;border-radius:12px;background:#0E1117;border:2px solid var(--line);line-height:1.8"></div>
+        <button type="button" id="syRand">یه معمای دیگه</button>
+        <label>یا از لیست انتخاب کن</label><div class="chips" id="syList" style="max-height:190px;overflow:auto"></div>
+        <p class="hint">داستان رو بلند بخون؛ بقیه فقط سؤالِ «بله یا نه» می‌پرسن. جوابِ هر سؤال رو با دکمه‌ها بزن تا روی تلویزیون بیاد.</p>
+      </div>
       <div id="pTmBox" style="display:flex;flex-direction:column;gap:8px">
         <label>نوبت کدوم تیمه؟</label><div class="chips" id="tmTeams"></div>
         <label>کی اجرا می‌کنه؟</label><div class="chips" id="tmPerf"></div>
@@ -223,7 +230,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <div id="pEsBox" style="display:flex;flex-direction:column;gap:8px">
         <label>سختی معماها</label><div class="chips" id="esLv"></div>
         <label>چند تا قفل؟</label><div class="chips" id="esN"></div>
-        <p class="hint">هر قفل یه معمای تصویریه. اولین تیمی که جواب درست بده، قفل به اسمش باز می‌شه و ۲۵ امتیاز می‌گیره.</p>
+        <p class="hint">هر قفل یه معمای داستانیه، بدون عدد و حساب. تیم‌ها می‌تونن سؤالِ «بله یا نه» بپرسن؛ اولین تیمی که ماجرا رو درست بگه، قفل به اسمش باز می‌شه و ۲۵ امتیاز می‌گیره.</p>
       </div>
       <label class="chk" id="gShowCatWrap"><input type="checkbox" id="gShowCat"> اسم دسته روی تلویزیون</label>
       <p class="hint" id="gErr" style="color:#FF8E7A"></p>
@@ -249,6 +256,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
         <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="ok" id="qY">بله</button><button type="button" class="danger" id="qN">نه</button><button type="button" id="qM">نمی‌شه گفت</button></div>
         <button type="button" id="qUndo">پاک کردن آخری</button></div>
       <div id="lgBox" class="btns"><button type="button" id="lgNext" class="wide">راهنمای بعدی</button></div>
+      <div id="syBox" style="display:flex;flex-direction:column;gap:8px">
+        <div id="syQP" style="font-weight:700;line-height:1.8"></div>
+        <div class="hint" id="syAP" style="color:#5BE08A;font-weight:800;font-size:16px;line-height:1.7"></div>
+        <label id="syCount"></label>
+        <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="ok" id="syY">بله</button><button type="button" class="danger" id="syN">نه</button><button type="button" id="syM">ربطی نداره</button></div>
+        <div class="btns"><button type="button" id="syHint">راهنما روی تلویزیون</button><button type="button" id="syUndo">پاک کردن آخری</button></div>
+      </div>
       <div id="tmBox" style="display:flex;flex-direction:column;gap:10px">
         <div id="tmWordP" style="font-size:34px;font-weight:900;text-align:center;padding:14px;border-radius:16px;background:#0E1117;border:2px solid var(--acc);color:var(--acc)"></div>
         <div class="btns"><button type="button" class="ok" id="tmOk" style="min-height:72px;font-size:22px">درست گفتن ✓</button><button type="button" id="tmSkip" style="min-height:72px;font-size:20px">رد کن</button></div>
@@ -269,7 +283,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       </div>
       <div id="esBox" style="display:flex;flex-direction:column;gap:8px">
         <div id="esQP" style="font-weight:800;line-height:1.6"></div>
-        <div class="hint" id="esAP" style="color:var(--acc);font-weight:800;font-size:16px"></div>
+        <div class="hint" id="esAP" style="color:var(--acc);font-weight:800;font-size:16px;line-height:1.7"></div>
+        <label id="esCount"></label>
+        <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="ok" id="esAy">بله</button><button type="button" class="danger" id="esAn">نه</button><button type="button" id="esAm">ربطی نداره</button></div>
         <label>کدوم تیم حلش کرد؟</label><div class="chips" id="esWin"></div>
         <div class="btns"><button type="button" id="esHint">راهنما روی تلویزیون</button><button type="button" id="esSkip">یه معمای دیگه</button></div>
         <button type="button" class="danger" id="esEnd">پایان بازی</button>
@@ -655,6 +671,7 @@ function prepMode(){
   if (M === 'math'){ const lv = P.g && P.g.lv != null ? P.g.lv : 1; const q = mathQ(lv); P.g = {lv, e: q.e, a: q.a}; }
   if (M === 'quiz'){ const q = pickOne(QUIZ); P.g = {q: q.q, o: q.o.slice(), c: 0}; }
   if (M === 'logic'){ const o = P.g || {}, lc = o.lc || 'all', lv = o.lv != null ? o.lv : 1; P.g = {lc, lv, p: logicGen(lc, lv, o.p && o.p.id)}; }
+  if (M === 'story'){ const o = P.g || {}, sl = o.sl ?? 'all', pick = storyPick(storyPool(sl), P.syUsed, o.sid); P.g = {sl, sid: pick.id}; }
   if (TEAM_MODES.includes(M)) ensureTeams();
   if (M === 'tmime'){ const o = P.g || {}; P.g = {team: P.tcur, perf: -1, style: o.style || 'act', pc: o.pc || 'همه'}; }
   if (M === 'feud'){ const last = P.g && P.g.qi; let qi = Math.floor(Math.random() * FEUD.length); if (qi === last) qi = (qi + 1) % FEUD.length; P.g = {qi, team: P.tcur}; }
@@ -694,10 +711,11 @@ function pubG(){
     return {s: g.s, n: v.length, rev: g.rev ? {a: g.a, x: g.x || '', yes: v.filter(([, x]) => x === 1).map(([i]) => P.players[i].n), no: v.filter(([, x]) => x === 0).map(([i]) => P.players[i].n)} : null}; }
   if (M === 'odd') return {i: g.i, o: ended ? g.o : -1, w: ended ? g.w || '' : ''};
   if (M === 'logic'){ const z = g.p || {}; return {t: z.t, cat: z.cat, q: z.q, v: z.v, h: (z.h || []).slice(0, g.shown || 0), total: 3, a: ended || P.reveal ? z.a : null, x: ended ? z.x : null, solved: ended}; }
+  if (M === 'story'){ const z = g.p || {}, as = g.asks || []; return {t: z.t, s: z.s, h: (z.h || []).slice(0, g.shown || 0), total: (z.h || []).length, n: as.length, last: as[as.length - 1] || '', a: ended || P.reveal ? z.a : null}; }
   if (M === 'tmime') return {team: g.team, perf: g.perf >= 0 && P.players[g.perf] ? P.players[g.perf].n : '', style: g.style, ok: g.ok || [], skip: g.skip || 0};
   if (M === 'feud') return {q: g.q, slots: (g.slots || []).map(s => s.open || ended ? {t: s.t, p: s.p, open: s.open} : {}), strikes: g.strikes, bank: g.bank, team: g.team, steal: !!g.steal, stealTeam: g.stealTeam};
   if (M === 'tug'){ const q = g.q || {}; return {ta: g.ta, tb: g.tb, pos: g.pos || 0, goal: g.goal, q: {k: q.k, s: q.s, o: q.o}, last: g.last || null}; }
-  if (M === 'escape'){ const z = g.p || {}; return {locks: (g.locks || []).map(l => l.team), cur: g.cur, p: {t: z.t, q: z.q, v: z.v, h: (z.h || []).slice(0, g.shown || 0)}, lastA: g.lastA || ''}; }
+  if (M === 'escape'){ const z = g.p || {}, as = g.asks || []; return {locks: (g.locks || []).map(l => l.team), cur: g.cur, room: g.room || '', intro: g.intro || '', n: as.length, last: as[as.length - 1] || '', p: {t: z.t, q: z.q, v: z.v, h: (z.h || []).slice(0, g.shown || 0)}, lastA: g.lastA || ''}; }
   if (M === 'mur') return {t: g.t, s: g.s, p: g.p, c: ended ? g.c : g.c.slice(0, g.shown), total: g.c.length, k: ended ? g.k : -1, w: ended ? g.w : ''};
   if (M === 'seq') return {q: g.q, i: g.sh, ord: ended ? g.i : null};
   if (M === 'abc') return {l: g.l, cat: g.cat};
@@ -729,7 +747,7 @@ function renderG(){
   $('gWhoWrap').hidden = !TURN.includes(M) || live || ended;
   chipsOf($('gWho'), P.players.map((p, i) => [i, p.n]), P.cur, i => { P.cur = i; send(); });
   $('gPrep').hidden = live || ended; $('gPlay').hidden = !live; $('gDone').hidden = !ended;
-  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox', 'pEmoBox', 'pProvBox', 'pTfBox', 'pOddBox', 'pMurBox', 'pSeqBox', 'pAbcBox', 'pMemBox', 'pMathBox', 'pQuizBox', 'pLgBox', 'pTmBox', 'pFdBox', 'pTgBox', 'pEsBox'].forEach(id => $(id).hidden = true);
+  ['pWordBox', 'pRidBox', 'pNumBox', 'pImgBox', 'pEmoBox', 'pProvBox', 'pTfBox', 'pOddBox', 'pMurBox', 'pSeqBox', 'pAbcBox', 'pMemBox', 'pMathBox', 'pQuizBox', 'pLgBox', 'pStBox', 'pTmBox', 'pFdBox', 'pTgBox', 'pEsBox'].forEach(id => $(id).hidden = true);
   if (!live && !ended){
     if (WB.includes(M)){
       $('pWordBox').hidden = false; $('pMimeBox').hidden = M !== 'mime';
@@ -755,6 +773,11 @@ function renderG(){
       chipsOf($('lgLv'), LV_N.map((n, k) => [k, n]), g.lv ?? 1, v => { P.g.lv = v; prepMode(); send(); });
       const pz = g.p || {}, box = $('lgPrev'); box.textContent = '';
       [['', pz.t, 'font-weight:900;color:var(--acc)'], ['', pz.q, ''], ['جواب: ', pz.a, 'font-weight:900;color:#5BE08A'], ['', pz.x, 'color:var(--mute);font-size:14px']].forEach(([lb, tx, st]) => { if (!tx) return; const d = document.createElement('div'); d.textContent = lb + tx; d.style.cssText = st; box.appendChild(d); }); }
+    if (M === 'story'){ $('pStBox').hidden = false;
+      chipsOf($('syLv'), [['all', 'همه'], ...STORY_LV.map((n, k) => [k, n])], g.sl ?? 'all', v => { P.g.sl = v; prepMode(); send(); });
+      const pz = STORY_BY[g.sid] || {}, box = $('syPrev'); box.textContent = '';
+      [['', pz.t, 'font-weight:900;color:var(--acc)'], ['', pz.s, ''], ['جواب: ', pz.a, 'font-weight:900;color:#5BE08A'], ['راهنماها: ', (pz.h || []).join(' · '), 'color:var(--mute);font-size:14px']].forEach(([lb, tx, st]) => { if (!tx) return; const d = document.createElement('div'); d.textContent = lb + tx; d.style.cssText = st; box.appendChild(d); });
+      chipsOf($('syList'), storyPool(g.sl ?? 'all').map(s => [s.id, ((P.syUsed || []).includes(s.id) ? '✓ ' : '') + s.t]), g.sid, id => { P.g.sid = id; store.set('wg2', P); renderG(); }); }
     if (M === 'tmime'){ $('pTmBox').hidden = false; ensureTeams();
       chipsOf($('tmTeams'), P.teams.map((t, k) => [k, t.n]), P.tcur, k => { P.tcur = k; P.g.team = k; P.g.perf = -1; send(); });
       chipsOf($('tmPerf'), [[-1, 'هر کسی'], ...teamMembers(P.tcur).map(([pl, i]) => [i, pl.n])], g.perf ?? -1, v => { P.g.perf = v; send(); });
@@ -769,7 +792,7 @@ function renderG(){
       chipsOf($('tgSrc'), [['mix', 'قاطی'], ['math', 'حساب سریع'], ['quiz', 'چهارگزینه‌ای'], ['tf', 'درست یا غلط'], ['scr', 'کلمه‌ی به‌هم‌ریخته']], g.src || 'mix', v => { P.g.src = v; send(); });
       chipsOf($('tgGoal'), [[3, '۳'], [5, '۵'], [7, '۷']], g.goal || 5, v => { P.g.goal = v; send(); }); }
     if (M === 'escape'){ $('pEsBox').hidden = false; ensureTeams();
-      chipsOf($('esLv'), LV_N.map((n, k) => [k, n]), g.lv ?? 1, v => { P.g.lv = v; send(); });
+      chipsOf($('esLv'), ESC_LV.map((n, k) => [k, n]), g.lv ?? 1, v => { P.g.lv = v; send(); });
       chipsOf($('esN'), [[3, '۳'], [4, '۴'], [5, '۵']], g.nl || 4, v => { P.g.nl = v; send(); }); }
     $('gShowCatWrap').hidden = !WB.includes(M);
   }
@@ -777,7 +800,7 @@ function renderG(){
     $('gAns').textContent = M === 'num' ? fa(g.a) + ' ' + (g.u || '') : (g.ans || '') + (M === 'odd' && g.w ? ' · ' + g.w : '');
     $('gTabooShow').textContent = M === 'mime' && g.taboo ? 'ممنوع: ' + g.taboo : '';
     $('gPause').textContent = P.run ? 'توقف زمان' : 'ادامه‌ی زمان';
-    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox', 'qBox', 'eBox', 'pvBox', 'tBox', 'murBox', 'memBox', 'qzBox', 'lgBox', 'tmBox', 'fdBox', 'tgBox', 'esBox'].forEach(id => $(id).hidden = true);
+    ['hBox', 'sBox', 'rBox', 'nBox', 'iBox', 'qBox', 'eBox', 'pvBox', 'tBox', 'murBox', 'memBox', 'qzBox', 'lgBox', 'syBox', 'tmBox', 'fdBox', 'tgBox', 'esBox'].forEach(id => $(id).hidden = true);
     if (M === 'hang'){ $('hBox').hidden = false; const kb = $('hKeys'); kb.textContent = '';
       FA_KEYS.forEach(ch => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; const used = g.guessed.includes(ch) || g.wrong.includes(ch);
         if (used) b.className = g.guessed.includes(ch) ? 'hit' : 'miss'; b.disabled = used; b.onclick = () => hangLetter(ch); kb.appendChild(b); }); }
@@ -804,6 +827,11 @@ function renderG(){
       $('gAns').textContent = fa(g.a + 1) + '. ' + g.o[g.a]; }
     const TM = TEAM_MODES.includes(M); $('gRevWrap').hidden = TM;
     if (M === 'logic'){ $('lgBox').hidden = false; $('lgNext').disabled = g.shown >= 3; $('lgNext').textContent = 'راهنمای بعدی (' + fa(g.shown) + ' از ۳)'; $('gAns').textContent = g.p.a; $('gTabooShow').textContent = g.p.x || ''; }
+    if (M === 'story'){ $('syBox').hidden = false; const pz = g.p || {}, as = g.asks || [], nh = (pz.h || []).length;
+      $('gAns').textContent = pz.t || ''; $('gTabooShow').textContent = '';
+      $('syQP').textContent = pz.s || ''; $('syAP').textContent = 'جواب: ' + (pz.a || '');
+      $('syCount').textContent = 'سؤال‌ها: ' + fa(as.length) + (as.length ? ' · آخری: ' + YN_N[as[as.length - 1]] : '');
+      $('syHint').disabled = (g.shown || 0) >= nh; $('syHint').textContent = 'راهنما روی تلویزیون (' + fa(g.shown || 0) + ' از ' + fa(nh) + ')'; $('syUndo').disabled = !as.length; }
     if (M === 'tmime'){ $('tmBox').hidden = false; $('gAns').textContent = (P.teams[g.team] || {}).n || ''; $('tmWordP').textContent = (g.deck || [])[g.i] || '';
       $('tmStat').textContent = 'درست: ' + fa(g.ok.length) + ' · رد: ' + fa(g.skip); }
     if (M === 'feud'){ $('fdBox').hidden = false; $('gAns').textContent = g.q;
@@ -815,10 +843,11 @@ function renderG(){
       $('gAns').textContent = P.teams[g.ta].n + ' ' + fa(Math.max(0, g.pos)) + ' · ' + P.teams[g.tb].n + ' ' + fa(Math.max(0, -g.pos)) + ' (تا ' + fa(g.goal) + ')';
       $('tgQP').textContent = q.s + (q.o ? ' — ' + q.o.map((o, k) => fa(k + 1) + '. ' + o).join('  ') : ''); $('tgQP').style.direction = q.k === 'math' ? 'ltr' : '';
       $('tgAP').textContent = 'جواب: ' + q.a; $('tgWinA').textContent = P.teams[g.ta].n + ' درست گفت'; $('tgWinB').textContent = P.teams[g.tb].n + ' درست گفت'; }
-    if (M === 'escape'){ $('esBox').hidden = false; const pz = g.p;
+    if (M === 'escape'){ $('esBox').hidden = false; const pz = g.p, as = g.asks || [], nh = (pz.h || []).length;
       $('gAns').textContent = 'قفل ' + fa(g.cur + 1) + ' از ' + fa(g.locks.length);
       $('esQP').textContent = pz.t + ': ' + pz.q; $('esAP').textContent = 'جواب: ' + pz.a + (pz.x ? ' — ' + pz.x : '');
-      chipsOf($('esWin'), P.teams.map((t, k) => [k, t.n]), -1, k => escSolve(k)); $('esHint').disabled = g.shown >= 3; }
+      $('esCount').textContent = 'سؤال‌ها: ' + fa(as.length) + (as.length ? ' · آخری: ' + YN_N[as[as.length - 1]] : '');
+      chipsOf($('esWin'), P.teams.map((t, k) => [k, t.n]), -1, k => escSolve(k)); $('esHint').disabled = (g.shown || 0) >= nh; $('esHint').textContent = 'راهنما روی تلویزیون (' + fa(g.shown || 0) + ' از ' + fa(nh) + ')'; }
     const winList = M === 'mime' ? P.players.map((p, i) => [i, p.n]).filter(([i]) => i !== P.cur) : P.players.map((p, i) => [i, p.n]);
     $('gWinWrap').hidden = M === 'num' || M === 'hang' || M === 'tf' || M === 'quiz' || TM;
     $('gWinLabel').textContent = M === 'mime' ? 'کی حدس زد؟ (به اجراکننده و حدس‌زننده امتیاز می‌رسه)' : 'کی زودتر درست گفت؟';
@@ -844,6 +873,7 @@ function winBy(i){
   else if (M === 'abc' || M === 'math') finish([i], Math.max(10, Math.round(10 + 30 * frac)));
   else if (M === 'mem') finish([i], 30);
   else if (M === 'logic') finish([i], [60, 45, 30, 15][g.shown] || 15);
+  else if (M === 'story') finish([i], [50, 35, 20][g.shown] || 20);
 }
 function hangLetter(ch){
   const g = P.g; if (P.status !== 'play' || g.guessed.includes(ch) || g.wrong.includes(ch)) return;
@@ -884,6 +914,13 @@ $('qzReveal').onclick = () => {
 const ask = v => { if (P.status !== 'play' || P.g.asks.length >= 20) return; P.g.asks.push(v); ping(v !== 'n'); send(); };
 $('qY').onclick = () => ask('y'); $('qN').onclick = () => ask('n'); $('qM').onclick = () => ask('m');
 $('qUndo').onclick = () => { if (P.status === 'play' && P.g.asks.length){ P.g.asks.pop(); send(); } };
+const YN_N = {y: 'بله', n: 'نه', m: 'ربطی نداره'};
+function ynAsk(v){ const g = P.g; if (P.status !== 'play' || !g || (P.mode !== 'story' && P.mode !== 'escape')) return; g.asks = (g.asks || []).concat(v).slice(-300); ping(v !== 'n'); send(); }
+$('syY').onclick = () => ynAsk('y'); $('syN').onclick = () => ynAsk('n'); $('syM').onclick = () => ynAsk('m');
+$('esAy').onclick = () => ynAsk('y'); $('esAn').onclick = () => ynAsk('n'); $('esAm').onclick = () => ynAsk('m');
+$('syUndo').onclick = () => { const g = P.g; if (P.status === 'play' && g && (g.asks || []).length){ g.asks.pop(); send(); } };
+$('syHint').onclick = () => { const g = P.g; if (P.status === 'play' && P.mode === 'story' && (g.shown || 0) < ((g.p || {}).h || []).length){ g.shown = (g.shown || 0) + 1; send(); } };
+$('syRand').onclick = () => prepMode() || send();
 $('eNext').onclick = () => { if (P.g.shown < P.g.e.length){ P.g.shown++; send(); } };
 $('pvNext').onclick = () => { if (P.g.shown < P.g.w.length - 1){ P.g.shown++; send(); } };
 $('tReveal').onclick = () => {
@@ -920,10 +957,11 @@ $('gGo').onclick = () => {
   if (M === 'quiz'){ const o = [0, 1, 2, 3].map(k => $('qz' + k).value.trim()), q = $('qzQ').value.trim(); if (!q || o.some(x => !x)){ $('gErr').textContent = 'سؤال و هر ۴ گزینه لازمه'; return; }
     const right = o[g.c ?? 0], sh = shuffle(o); g.q = q; g.o = sh; g.a = sh.indexOf(right); g.votes = {}; g.rev = false; g.ans = right; }
   if (M === 'logic'){ if (!g.p) g.p = logicGen(g.lc || 'all', g.lv ?? 1); g.shown = 0; g.ans = g.p.a; }
+  if (M === 'story'){ const s = STORY_BY[g.sid] || storyPick(storyPool(g.sl ?? 'all'), P.syUsed); g.sid = s.id; g.p = {id: s.id, t: s.t, s: s.s, a: s.a, h: s.h.slice()}; g.shown = 0; g.asks = []; g.ans = s.a; P.syUsed = (P.syUsed || []).filter(x => x !== s.id).concat(s.id).slice(-50); }
   if (M === 'tmime'){ ensureTeams(); g.team = P.tcur; g.deck = teamDeck(g.pc); g.i = 0; g.ok = []; g.skip = 0; g.ans = ''; }
   if (M === 'feud'){ ensureTeams(); const f = FEUD[g.qi ?? 0]; g.q = f.q; g.slots = f.a.map(([t, s]) => ({t, p: s, open: false})); g.strikes = 0; g.bank = 0; g.team = P.tcur; g.steal = false; g.stealTeam = (P.tcur + 1) % P.teams.length; g.ans = ''; }
   if (M === 'tug'){ ensureTeams(); if (g.ta === g.tb){ $('gErr').textContent = 'دو تا تیم متفاوت انتخاب کن'; return; } g.pos = 0; g.q = tugQ(g.src); g.last = null; g.ans = ''; }
-  if (M === 'escape'){ ensureTeams(); g.locks = Array.from({length: g.nl || 4}, () => ({team: -1})); g.cur = 0; g.p = escGen(g.lv ?? 1); g.shown = 0; g.lastA = ''; g.ans = ''; }
+  if (M === 'escape'){ ensureTeams(); const R = pickOne(ESC_ROOMS); g.room = R.e + ' ' + R.n; g.intro = R.i; g.locks = Array.from({length: g.nl || 4}, () => ({team: -1})); g.cur = 0; g.p = escGen(g.lv ?? 1); g.shown = 0; g.asks = []; g.lastA = ''; g.ans = ''; }
   if (M === 'img'){ if (!curImg || curImg.id !== g.imgId){ $('gErr').textContent = 'اول یه عکس انتخاب کن'; return; } g.ans = $('iAns').value.trim(); g.level = 0; sync.publish('img', curImg, true); }
   P.g = g; P.status = 'play'; P.reason = ''; P.reveal = false; P.last = null; P.hint = '';
   P.rem = ROUND(); P.tot = ROUND(); P.run = true; P.deadline = Date.now() + P.rem;
@@ -1015,12 +1053,16 @@ $('tgEnd').onclick = () => { if (P.status === 'play') tugEnd(''); };
 $('tgWinA').onclick = () => tugPoint(1);
 $('tgWinB').onclick = () => tugPoint(-1);
 $('tgSkip').onclick = () => { const g = P.g; if (P.status !== 'play') return; g.last = {a: g.q.a, t: -1}; g.q = tugQ(g.src); send(); };
-function escGen(lv){ return logicGen(pickOne(['fruit', 'seq', 'tri', 'match', 'count']), lv); }
+function escGen(lv, not){
+  const pool = (ESC_MAP[lv] || ESC_MAP[1]).flatMap(l => storyPool(l, true)), s = storyPick(pool, P.syUsed, not);
+  P.syUsed = (P.syUsed || []).filter(x => x !== s.id).concat(s.id).slice(-50);
+  return {id: s.id, t: s.t, q: s.s, v: null, h: s.h.slice(), a: s.a, x: ''};
+}
 function escSolve(k){
   const g = P.g; if (P.status !== 'play' || !P.teams[k]) return;
   g.locks[g.cur].team = k; P.teams[k].s += 25; g.lastA = g.p.a; g.cur++; ping(true);
   if (g.cur >= g.locks.length) return escFinish('');
-  g.p = escGen(g.lv); g.shown = 0; send();
+  g.p = escGen(g.lv); g.shown = 0; g.asks = []; send();
 }
 function escFinish(reason){
   const g = P.g, cnt = P.teams.map((t, j) => g.locks.filter(l => l.team === j).length), top = Math.max(...cnt), best = cnt.indexOf(top);
@@ -1030,8 +1072,8 @@ function escFinish(reason){
   send();
 }
 $('esEnd').onclick = () => { if (P.status === 'play') escFinish(''); };
-$('esHint').onclick = () => { const g = P.g; if (P.status === 'play' && g.shown < 3){ g.shown++; send(); } };
-$('esSkip').onclick = () => { const g = P.g; if (P.status === 'play'){ g.p = escGen(g.lv); g.shown = 0; send(); } };
+$('esHint').onclick = () => { const g = P.g; if (P.status === 'play' && (g.shown || 0) < ((g.p || {}).h || []).length){ g.shown = (g.shown || 0) + 1; send(); } };
+$('esSkip').onclick = () => { const g = P.g; if (P.status === 'play'){ g.p = escGen(g.lv, g.p && g.p.id); g.shown = 0; g.asks = []; send(); } };
 $('lgNext').onclick = () => { const g = P.g; if (P.status === 'play' && g.shown < 3){ g.shown++; send(); } };
 $('lgRand').onclick = () => { prepMode(); send(); };
 $('fdRand').onclick = () => { prepMode(); send(); };

@@ -230,6 +230,12 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
 @keyframes unlock{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(-14deg)}100%{transform:scale(1)}}
 .esDoor{display:flex;flex-direction:column;align-items:center;gap:1vh;font-size:clamp(26px,3vw,62px);font-weight:900;color:#5BE08A}
 .esDoor i{font-style:normal;font-size:clamp(90px,13vw,260px);animation:msgPop .9s}
+.syS{font-size:clamp(20px,2.4vw,52px);font-weight:800;text-align:center;max-width:min(100%,1400px);line-height:1.65;padding:2.2vh 2.6vw;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:2px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.syS.long{font-size:clamp(18px,2.05vw,44px)}
+.syYN{font-size:clamp(34px,4.6vw,100px);min-height:1.2em;line-height:1.2}.syYN.idle{font-size:clamp(18px,2vw,40px);color:var(--mute)}.syYN.pop{animation:msgPop .5s cubic-bezier(.2,.9,.3,1.3)}
+.syK{font-size:clamp(16px,1.6vw,32px);color:#C9D2E3;font-weight:900}
+.esPrev{font-size:clamp(14px,1.35vw,27px);line-height:1.55;text-align:center;max-width:min(100%,1300px)}
+.syA b{font-size:clamp(17px,1.7vw,34px)}.syA span{font-size:clamp(20px,2.3vw,48px);font-weight:800;line-height:1.6}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -270,7 +276,8 @@ body::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-g
       <div id="stTm" class="st" hidden style="gap:2.4vh"><div class="tmTeam" id="tmTeam"></div><div class="tmPerf" id="tmPerf"></div><div class="tmCount" id="tmCount"></div><div class="tmWords" id="tmWords"></div><div class="numInfo" id="tmInfo"></div></div>
       <div id="stFeud" class="st" hidden style="gap:1.8vh"><div class="fdQ" id="fdQ"></div><div class="fdBoard" id="fdBoard"></div><div class="fdBar"><div class="fdX" id="fdX"></div><div class="fdBank" id="fdBank"></div></div><div class="fdSteal" id="fdSteal"></div><div class="fdBig" id="fdBig">✕</div></div>
       <div id="stTug" class="st" hidden style="gap:2vh"><div class="tgQ" id="tgQ"></div><div class="tgO" id="tgO"></div><div class="tgRope" id="tgRope"></div><div class="tgLast" id="tgLast"></div></div>
-      <div id="stEsc" class="st" hidden style="gap:1.6vh"><div class="esLocks" id="esLocks"></div><div class="lgQ" id="esQ"></div><div class="lgV" id="esV"></div><div class="lgH" id="esH"></div><div class="numInfo" id="esPrev"></div></div>
+      <div id="stStory" class="st" hidden style="gap:1.6vh"><div class="lgT" id="syT"></div><div class="syS" id="syS"></div><div class="qLast syYN" id="syLast"></div><div class="lgH" id="syH"></div><div class="lgA syA" id="syA" hidden></div></div>
+      <div id="stEsc" class="st" hidden style="gap:1.4vh"><div class="lgT" id="esT"></div><div class="esLocks" id="esLocks"></div><div class="syK" id="esK"></div><div class="syS" id="esQ"></div><div class="lgV" id="esV"></div><div class="qLast syYN" id="esLast"></div><div class="lgH" id="esH"></div><div class="numInfo esPrev" id="esPrev"></div></div>
       <div id="tvMsg"></div>
       <div id="tvHint" hidden></div>
     </div>
@@ -309,6 +316,14 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 function sv(tag, at, par){ const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
 function svt(par, x, y, txt, at){ const t = sv('text', Object.assign({x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central'}, at || {}), par); t.textContent = txt; return t; }
 function dv(cls, txt){ const d = document.createElement('div'); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
+const YN = {y: 'بله!', n: 'نه!', m: 'ربطی نداره'};
+function ynShow(el, g, same, on){
+  el.hidden = !on; if (!on) return;
+  const n = g.n || 0, last = g.last || '', fresh = !!last && n > (same.n || 0);
+  el.className = 'qLast syYN' + (last ? ' ' + last : ' idle');
+  el.textContent = last ? YN[last] : 'سؤالِ «بله یا نه» بپرسید';
+  if (fresh) pop(el);
+}
 function hintList(box, hs, old, total){
   box.textContent = ''; const n = Math.max(total, hs.length);
   for (let k = 0; k < n; k++){ const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = fa(k + 1); d.append(b, k < hs.length ? hs[k] : 'راهنمای بعدی…'); d.className = k < hs.length ? (k >= old && old >= 0 && hs.length > old ? 'new' : '') : 'lock'; box.appendChild(d); }
@@ -510,7 +525,7 @@ const IMGS = {}; let imgDrawn = '';
 function tile(ch, cls){ const t = document.createElement('div'); t.className = 'tile' + (cls ? ' ' + cls : ''); t.textContent = ch || ''; return t; }
 function renderMode(S, prev){
   const g = S.g || {}, same = prev && prev.mode === S.mode && prev.g ? prev.g : {};
-  ['Hang', 'Scr', 'Rid', 'Mime', 'Num', 'Img', 'Q20', 'Emo', 'Prov', 'Tf', 'Odd', 'Mur', 'Seq', 'Abc', 'Mem', 'Math', 'Quiz', 'Logic', 'Tm', 'Feud', 'Tug', 'Esc'].forEach(k => $('st' + k).hidden = true);
+  ['Hang', 'Scr', 'Rid', 'Mime', 'Num', 'Img', 'Q20', 'Emo', 'Prov', 'Tf', 'Odd', 'Mur', 'Seq', 'Abc', 'Mem', 'Math', 'Quiz', 'Logic', 'Story', 'Tm', 'Feud', 'Tug', 'Esc'].forEach(k => $('st' + k).hidden = true);
   if (S.mode === 'hang'){
     $('stHang').hidden = false;
     const sl = $('hSlots'); sl.textContent = '';
@@ -640,6 +655,15 @@ function renderMode(S, prev){
     const A = $('lgA'); A.hidden = !g.a; A.textContent = '';
     if (g.a){ const b = document.createElement('b'); b.textContent = 'جواب: ' + g.a; A.appendChild(b); if (g.x){ const sp = document.createElement('span'); sp.textContent = g.x; A.appendChild(sp); } }
   }
+  if (S.mode === 'story'){
+    $('stStory').hidden = false;
+    $('syT').textContent = g.t ? '📖 ' + g.t : ''; $('syT').hidden = !g.t;
+    const s = $('syS'); s.textContent = g.s || ''; s.hidden = !g.s; s.classList.toggle('long', (g.s || '').length > 150);
+    ynShow($('syLast'), g, same, !!g.s && !g.a);
+    hintList($('syH'), g.h || [], (same.h || []).length, g.s ? (g.total || 2) : 0); $('syH').hidden = !!g.a || !g.s;
+    const A = $('syA'); A.hidden = !g.a; A.textContent = '';
+    if (g.a){ const b = document.createElement('b'); b.textContent = 'ماجرا این بود:'; const sp = document.createElement('span'); sp.textContent = g.a; A.append(b, sp); }
+  }
   if (S.mode === 'tmime'){
     $('stTm').hidden = false; const t = S.teams[g.team] || {n: '', c: 0}, col = TEAM_COLORS[t.c] || TEAM_COLORS[0];
     $('tmTeam').textContent = t.n; $('tmTeam').style.background = col;
@@ -673,15 +697,20 @@ function renderMode(S, prev){
       if (t >= 0){ d.style.setProperty('--tc', TEAM_COLORS[(S.teams[t] || {c: 0}).c]); if (prev && same.locks && same.locks[k] !== t) d.classList.add('pop'); }
       const i = document.createElement('i'); i.textContent = t >= 0 ? '🔓' : '🔒'; d.append(i, document.createTextNode(t >= 0 ? ((S.teams[t] || {}).n || '') : 'قفل ' + fa(k + 1))); L.appendChild(d); });
     const pz = g.p || {};
+    $('esT').textContent = g.room || ''; $('esT').hidden = !g.room;
     if (allOpen || S.status === 'won' || S.status === 'lost'){
-      $('esQ').textContent = ''; $('esH').textContent = ''; const V = $('esV'); V.dataset.k = 'end'; V.textContent = '';
+      $('esQ').textContent = ''; $('esQ').hidden = true; $('esK').textContent = ''; $('esLast').hidden = true; $('esH').textContent = ''; const V = $('esV'); V.hidden = false; V.dataset.k = 'end'; V.textContent = '';
       const dd = dv('esDoor'); const di = document.createElement('i'); di.textContent = allOpen ? '🚪✨' : '🚪'; dd.append(di, document.createTextNode(allOpen ? 'در باز شد!' : 'در بسته موند!')); if (!allOpen) dd.style.color = '#FF8E7A'; V.appendChild(dd);
     } else {
-      $('esQ').textContent = pz.q || '';
-      const key = JSON.stringify(pz.v) + g.cur; if ($('esV').dataset.k !== key){ $('esV').dataset.k = key; $('esV').textContent = ''; $('esV').appendChild(lgVis(pz.v, false)); }
+      $('esK').textContent = pz.t ? 'قفلِ ' + fa((g.cur || 0) + 1) + ': ' + pz.t : '';
+      const q = $('esQ'); q.textContent = pz.q || ''; q.hidden = !pz.q; q.classList.toggle('long', (pz.q || '').length > 150);
+      const V = $('esV'); V.hidden = !pz.v;
+      if (pz.v){ const key = JSON.stringify(pz.v) + g.cur; if (V.dataset.k !== key){ V.dataset.k = key; V.textContent = ''; V.appendChild(lgVis(pz.v, false)); } }
+      else { V.dataset.k = ''; V.textContent = ''; }
+      ynShow($('esLast'), g, same.cur === g.cur ? same : {}, !!pz.q);
       hintList($('esH'), pz.h || [], same.cur === g.cur ? ((same.p || {}).h || []).length : 0, 0);
     }
-    $('esPrev').textContent = g.lastA ? 'جواب قفل قبلی: ' + g.lastA : '';
+    $('esPrev').textContent = g.lastA ? 'جوابِ قفلِ قبلی: ' + g.lastA : (S.status === 'play' ? g.intro || '' : '');
   }
   if (S.mode === 'img'){
     $('stImg').hidden = false;
@@ -749,14 +778,15 @@ function tvApply(d){
   else if (S.mode === 'tf' || S.mode === 'quiz') setTry('رأی', fa(g.n || 0), '');
   else if (S.mode === 'mur') setTry('سرنخ', fa((g.c || []).length), 'از ' + fa(g.total || 5));
   else if (S.mode === 'logic') setTry('راهنما', fa((g.h || []).length), 'از ۳');
+  else if (S.mode === 'story') setTry('سؤال', fa(g.n || 0), '');
   else if (S.mode === 'tmime') setTry('درست', fa((g.ok || []).length), '');
   else if (S.mode === 'feud') setTry('خطا', fa(g.strikes || 0), 'از ۳');
   else if (S.mode === 'escape') setTry('قفل باز', fa((g.locks || []).filter(t => t >= 0).length), 'از ' + fa((g.locks || []).length));
   else tryEl.hidden = true;
-  const m = $('tvMsg'); m.className = '';
+  const m = $('tvMsg'); m.className = ''; const ansTxt = S.answer && S.mode !== 'story' ? S.answer : '';
   if (S.status === 'won' && S.last){ m.textContent = 'آفرین ' + S.last.who + '! +' + fa(S.last.pts) + ' امتیاز' + (S.last.up ? ' · رفت سطح بعد' : ''); m.className = 'win'; }
-  else if (S.status === 'lost'){ m.textContent = (S.reason === 'time' ? 'وقت تموم شد! ' : '') + (S.answer ? 'جواب: ' + S.answer : (S.reason === 'time' ? '' : 'این دور امتیازی نداشت')); m.className = 'lose'; }
-  else if (S.status === 'play'){ m.textContent = S.answer ? 'جواب: ' + S.answer : ''; if (S.answer) m.className = 'lose'; }
+  else if (S.status === 'lost'){ m.textContent = (S.reason === 'time' ? 'وقت تموم شد! ' : '') + (ansTxt ? 'جواب: ' + ansTxt : (S.mode === 'story' ? 'کسی ماجرا رو کشف نکرد!' : S.reason === 'time' ? '' : 'این دور امتیازی نداشت')); m.className = 'lose'; }
+  else if (S.status === 'play'){ m.textContent = ansTxt ? 'جواب: ' + ansTxt : ''; if (ansTxt) m.className = 'lose'; }
   else if (S.status === 'ready') m.textContent = S.mode === 'tmime' || S.mode === 'feud' ? 'آماده باش ' + tn(tg.team) + '!' : TEAM_MODES.includes(S.mode) ? 'تیم‌ها آماده باشن!' : p ? 'آماده باش ' + p.n + '!' : '';
   else m.textContent = '';
   if (prevS && (prevS.status !== S.status || prevS.rows.length !== S.rows.length || (prevS.last && prevS.last.pts) !== (S.last && S.last.pts))) pop(m);
