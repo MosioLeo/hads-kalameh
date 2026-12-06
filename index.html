@@ -88,13 +88,15 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:40px;p
 <script src="common.js"></script>
 <script>
 {
-let tvS = null, lastMusK = null, deadline = 0, frozen = 120000, running = false;
+let tvS = null, lastMusK = null, lastBgK = 0, lastPingK = 0, deadline = 0, frozen = 120000, running = false;
 function tick(){
   const rem = running ? deadline - Date.now() : frozen;
   const el = $('timer'); el.textContent = mmss(rem);
   el.className = !tvS || tvS.status !== 'play' ? 'off' : (rem <= 20000 ? 'low' : '');
 }
 setInterval(tick, 250);
+function needSound(){ const c = audioCtx(); if (!c || c.state !== 'running') $('tvSound').hidden = false; }
+function showNow(S){ const on = S.bg && S.bg.i >= 0; $('tvNow').hidden = !on; $('tvNow').textContent = on ? 'موزیک: ' + BG[S.bg.i].n : ''; }
 function drawBoard(S){
   const b = $('board'); b.textContent = '';
   const list = S.players.map((p, i) => ({...p, i})).sort((a, c) => c.s - a.s);
@@ -111,19 +113,17 @@ function tvApply(d){
   const S = clean(d); if (!S) return;
   if (tvS && S.id === tvS.id && S.t < tvS.t) return;
   const flipFrom = tvS && S.id === tvS.id && S.rows.length > tvS.rows.length ? tvS.rows.length : null;
-  if (S.mus){
-    if (lastMusK === null) lastMusK = S.mus.k;
-    else if (S.mus.k !== lastMusK){
-      lastMusK = S.mus.k;
-      if (S.mus.i >= 0){
-        const c = audioCtx();
-        if (!c || c.state !== 'running') $('tvSound').hidden = false;
-        playTune(S.mus.i, S.vol, () => { $('tvNow').hidden = true; });
-        $('tvNow').textContent = 'در حال پخش: ' + TUNES[S.mus.i].n; $('tvNow').hidden = false;
-      } else { stopTune(); $('tvNow').hidden = true; }
-    }
-  } else if (lastMusK === null) lastMusK = 0;
-  if (master && tvS && S.vol !== tvS.vol){ try { master.gain.setTargetAtTime(S.vol, actx.currentTime, .05); } catch(e){} }
+  const first = lastMusK === null;
+  if (first){ lastMusK = S.mus ? S.mus.k : 0; lastBgK = S.bg ? S.bg.k : 0; lastPingK = S.ping ? S.ping.k : 0;
+    if (S.bg && S.bg.i >= 0){ CH.bg.vol = S.bgv; playOn('bg', BG[S.bg.i], true); showNow(S); } }
+  else {
+    if (S.bg && S.bg.k !== lastBgK){ lastBgK = S.bg.k; needSound(); if (S.bg.i >= 0){ CH.bg.vol = S.bgv; playOn('bg', BG[S.bg.i], true); } else stopCh('bg'); }
+    if (S.mus && S.mus.k !== lastMusK){ lastMusK = S.mus.k; needSound(); if (S.mus.i >= 0){ CH.fx.vol = S.vol; playOn('fx', FX[S.mus.i], false); } else stopCh('fx'); }
+    if (S.ping && S.ping.k !== lastPingK){ lastPingK = S.ping.k; CH.fx.vol = S.vol; sting(S.ping.c, S.ping.p, S.ping.n); }
+  }
+  if (tvS && S.vol !== tvS.vol) setVol('fx', S.vol);
+  if (tvS && S.bgv !== tvS.bgv) setVol('bg', S.bgv);
+  showNow(S);
   tvS = S;
   running = S.timer.run && S.status === 'play'; frozen = S.timer.rem; deadline = Date.now() + S.timer.rem;
   drawGrid($('tvGrid'), S, flipFrom, true);

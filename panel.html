@@ -35,6 +35,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .chips button{min-height:42px;border-radius:999px;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--acc);color:#1A1300}
 .plin{display:flex;gap:8px;align-items:center}.plin button{min-height:50px;width:50px;padding:0}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;max-height:260px;overflow-y:auto;padding:2px}
+.words button{min-height:54px;background:#0E1117;border:2px solid var(--line);font-size:18px;font-weight:800;padding:0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}
+.words button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.words small{font-size:11px;color:var(--mute);font-weight:400}
+.rw.editable{cursor:pointer}.rw.editing .row{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
 #word{font-size:30px;font-weight:900;color:var(--acc);text-align:center;letter-spacing:.06em}
 #clock{font-size:34px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
 #clock.low{color:#FF9C8A}
@@ -89,11 +94,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <div class="chips" id="who"></div>
     <p class="hint" id="whoInfo"></p>
     <div id="word">—</div>
-    <div class="btns">
-      <button type="button" id="newWord">یه کلمه‌ی دیگه</button>
-      <button type="button" id="ownWordBtn">خودم می‌نویسم</button>
-    </div>
-    <form class="in" id="ownForm" hidden><input id="ownWord" autocomplete="off" lang="fa" dir="rtl" placeholder="کلمه"><button type="submit">ثبت</button></form>
+    <p class="hint" id="wordCat" style="text-align:center"></p>
+    <label for="wordEdit">کلمه (هر جاش رو بخوای دستکاری کن)</label>
+    <div class="in"><input id="wordEdit" autocomplete="off" lang="fa" dir="rtl"><button type="button" id="newWord">تصادفی</button></div>
+    <p class="hint" id="wordErr" style="color:#FF8E7A"></p>
+    <label>پیشنهادها</label>
+    <div class="chips" id="pcats"></div>
+    <div class="words" id="pwords"></div>
     <label class="chk"><input type="checkbox" id="showCat"> اسم دسته رو روی تلویزیون نشون بده</label>
     <button type="button" class="pri" id="go" style="min-height:58px;font-size:20px">شروع دور (۲ دقیقه)</button>
   </section>
@@ -110,9 +117,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     </div>
     <div id="mini" style="--n:4"></div>
     <form id="guessForm" style="display:flex;flex-direction:column;gap:10px">
-      <label>حدسشون (هر خونه که نگفتن رو خالی بذار)</label>
+      <label id="boxLabel">حدسشون (هر خونه که نگفتن رو خالی بذار)</label>
+      <p class="hint">برای درست کردن یه ردیف ثبت‌شده، روی همون ردیف بالا بزن.</p>
       <div id="boxes"></div>
-      <div class="btns"><button class="ok" type="submit">ثبت روی تلویزیون</button><button type="button" id="clearBoxes">پاک کن</button></div>
+      <div class="btns"><button class="ok" type="submit" id="submitBtn">ثبت روی تلویزیون</button><button type="button" id="clearBoxes">پاک کن</button></div>
     </form>
     <p id="msg"></p>
     <div class="btns">
@@ -137,13 +145,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 
   <!-- موزیک -->
   <section class="card">
-    <h2>موزیک روی تلویزیون</h2>
-    <p class="hint" id="nowPlay">چیزی پخش نمی‌شه</p>
+    <h2>موزیک پس‌زمینه</h2>
+    <p class="hint" id="bgNow">چیزی پخش نمی‌شه</p>
+    <div class="tracks" id="bgTracks"></div>
+    <div class="btns"><button type="button" id="bgStop" class="wide">توقف موزیک پس‌زمینه</button></div>
+    <label for="bgVol">صدای پس‌زمینه</label>
+    <input type="range" id="bgVol" min="0" max="100" value="40" style="width:100%;accent-color:var(--acc);height:32px">
+  </section>
+  <section class="card">
+    <h2>افکت‌ها</h2>
     <div class="tracks" id="tracks"></div>
-    <div class="btns"><button type="button" id="mStop" class="wide">توقف موزیک</button></div>
-    <label for="vol">صدا</label>
+    <label for="vol">صدای افکت‌ها</label>
     <input type="range" id="vol" min="0" max="100" value="70" style="width:100%;accent-color:var(--acc);height:32px">
-    <label class="chk"><input type="checkbox" id="autoSfx" checked> موقع برد و باخت خودش آهنگ بزنه</label>
+    <label class="chk"><input type="checkbox" id="pingSfx" checked> بعد از هر حدس یه صدای کوتاه (بسته به نزدیکی)</label>
+    <label class="chk"><input type="checkbox" id="autoSfx" checked> آخر هر دور آهنگ برد یا باخت</label>
+    <p class="hint">موقع پخش افکت، موزیک پس‌زمینه خودش آروم می‌شه.</p>
   </section>
 </main>
 
@@ -153,9 +169,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 {
 const ROUND = 120000;
 let P = store.get('wg2') || null;
-const fresh = () => ({ id: Math.random().toString(36).slice(2), players: [1,2,3,4].map(i => ({n: 'بازیکن ' + fa(i), s: 0, lv: 4, done: false})), cur: 0, phase: 'setup', secret: [], cat: '', rows: [], status: 'idle', reason: '', reveal: false, hint: '', rem: ROUND, run: false, deadline: 0, used: [], last: null, mus: null, vol: .7 });
+const fresh = () => ({ id: Math.random().toString(36).slice(2), players: [1,2,3,4].map(i => ({n: 'بازیکن ' + fa(i), s: 0, lv: 4, done: false})), cur: 0, phase: 'setup', secret: [], cat: '', rows: [], status: 'idle', reason: '', reveal: false, hint: '', rem: ROUND, run: false, deadline: 0, used: [], last: null, mus: null, vol: .7, bg: null, bgv: .4, ping: null, pickCat: 'همه' });
 if (!P || !Array.isArray(P.players)) P = fresh();
-let sync = {publish(){}}, netUp = false, lastTv = 0, confirm = {};
+let sync = {publish(){}}, netUp = false, lastTv = 0, confirm = {}, editRow = -1;
+function cancelEdit(){ editRow = -1; [...$('boxes').children].forEach(x => x.value = ''); render(); }
 
 /* ---------- ارسال به تلویزیون ---------- */
 function remNow(){ return P.run ? Math.max(0, P.deadline - Date.now()) : P.rem; }
@@ -163,7 +180,7 @@ function publicState(){
   const ended = P.status === 'won' || P.status === 'lost';
   return { v: 2, id: P.id, len: P.secret.length || (P.players[P.cur] ? P.players[P.cur].lv : 4), players: P.players, cur: P.phase === 'setup' ? -1 : P.cur,
     rows: P.rows, status: P.status, reason: P.reason, answer: ended || P.reveal ? P.secret.join('') : null, hint: P.hint,
-    timer: { rem: remNow(), run: P.run }, last: P.last, mus: P.mus, vol: P.vol, t: Date.now() };
+    timer: { rem: remNow(), run: P.run }, last: P.last, mus: P.mus, vol: P.vol, bg: P.bg, bgv: P.bgv ?? .4, ping: P.ping, t: Date.now() };
 }
 function send(){ store.set('wg2', P); sync.publish('state', publicState(), true); render(); }
 
@@ -215,9 +232,25 @@ function renderPick(){
   const who = $('who'); who.textContent = '';
   P.players.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.n; b.setAttribute('aria-pressed', i === P.cur);
     b.onclick = () => { P.cur = i; pickWord(p.lv); send(); }; who.appendChild(b); });
-  const p = P.players[P.cur];
+  const p = P.players[P.cur], len = p ? p.lv : 4;
   $('whoInfo').textContent = p ? 'سطح ' + fa(p.lv) + ' حرفی · امتیاز ' + fa(p.s) : '';
   $('word').textContent = P.secret.join('') || '—';
+  $('wordCat').textContent = P.cat ? 'دسته: ' + P.cat : (P.secret.length ? 'کلمه‌ی دستی' : '');
+  if (document.activeElement !== $('wordEdit')) $('wordEdit').value = P.secret.join('');
+  const cats = $('pcats'); cats.textContent = '';
+  if (!P.pickCat) P.pickCat = 'همه';
+  ['همه', ...Object.keys(WORDS)].forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('aria-pressed', c === P.pickCat); b.onclick = () => { P.pickCat = c; renderPick(); }; cats.appendChild(b); });
+  const box = $('pwords'); box.textContent = '';
+  const list = [];
+  Object.keys(WORDS).forEach(c => { if (P.pickCat !== 'همه' && c !== P.pickCat) return; WORDS[c].forEach(w => { if (chars(w).length === len) list.push([w, c]); }); });
+  if (!list.length){ const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'تو این دسته کلمه‌ی ' + fa(len) + ' حرفی نداریم.'; box.appendChild(h); }
+  list.forEach(([w, c]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.append(w);
+    const sm = document.createElement('small'); sm.textContent = (P.used.includes(chars(w).join('')) ? 'بازی شده · ' : '') + c; b.appendChild(sm);
+    b.setAttribute('aria-pressed', chars(w).join('') === P.secret.join(''));
+    b.onclick = () => { P.secret = chars(w); P.cat = c; $('wordErr').textContent = ''; store.set('wg2', P); renderPick(); };
+    box.appendChild(b);
+  });
 }
 function renderBoxes(){
   const n = P.secret.length, box = $('boxes');
@@ -255,10 +288,14 @@ function render(){
     $('pWord').textContent = P.secret.join('');
     $('clock').textContent = mmss(remNow());
     drawGrid($('mini'), {len: P.secret.length, rows: P.rows}, null, true);
+    [...$('mini').children].forEach((rw, r) => { if (!P.rows[r]) return; rw.classList.add('editable'); if (r === editRow) rw.classList.add('editing');
+      rw.onclick = () => { if (editRow === r){ cancelEdit(); return; } editRow = r; renderBoxes(); [...$('boxes').children].forEach((x, i) => x.value = P.rows[r].l[i] || ''); render(); $('boxes').children[0]?.focus(); }; });
+    $('boxLabel').textContent = editRow >= 0 ? 'درست کردن ردیف ' + fa(editRow + 1) + ' (دوباره روی ردیف بزن تا لغو بشه)' : 'حدسشون (هر خونه که نگفتن رو خالی بذار)';
+    $('submitBtn').textContent = editRow >= 0 ? 'جایگزین کن' : 'ثبت روی تلویزیون';
     renderBoxes();
     const live = P.status === 'play';
-    [...$('boxes').children].forEach(x => x.disabled = !live);
-    $('guessForm').querySelector('.ok').disabled = !live;
+    [...$('boxes').children].forEach(x => x.disabled = !live && editRow < 0);
+    $('guessForm').querySelector('.ok').disabled = !live && editRow < 0;
     $('addMin').disabled = !live; $('pause').disabled = !live; $('giveUp').disabled = !live; $('reveal').disabled = !live || P.reveal;
     $('undo').disabled = !P.rows.length;
     $('pause').textContent = P.run ? 'توقف زمان' : 'ادامه‌ی زمان';
@@ -272,11 +309,22 @@ function render(){
 $('plAdd').onclick = () => { P.players.push({n: 'بازیکن ' + fa(P.players.length + 1), s: 0, lv: 4, done: false}); store.set('wg2', P); renderPlayers(); };
 $('plStart').onclick = () => { P.phase = 'pick'; if (P.cur >= P.players.length) P.cur = 0; pickWord(P.players[P.cur].lv); P.status = 'ready'; P.rows = []; send(); };
 $('editPlayers').onclick = () => { if (P.status === 'play') return; P.phase = 'setup'; P.status = 'idle'; send(); };
-$('newWord').onclick = () => { pickWord(P.players[P.cur].lv); render(); };
-$('ownWordBtn').onclick = () => { $('ownForm').hidden = !$('ownForm').hidden; if (!$('ownForm').hidden) $('ownWord').focus(); };
-$('ownForm').addEventListener('submit', e => { e.preventDefault(); const w = chars($('ownWord').value); if (w.length < 3 || w.length > 8) return; P.secret = w; P.cat = ''; $('ownWord').value = ''; $('ownForm').hidden = true; render(); });
+$('newWord').onclick = () => {
+  const len = P.players[P.cur].lv, pool = [];
+  Object.keys(WORDS).forEach(c => { if (P.pickCat && P.pickCat !== 'همه' && c !== P.pickCat) return; WORDS[c].forEach(w => { if (chars(w).length === len && !P.used.includes(chars(w).join(''))) pool.push([w, c]); }); });
+  if (!pool.length) pickWord(len); else { const [w, c] = pool[Math.floor(Math.random() * pool.length)]; P.secret = chars(w); P.cat = c; }
+  $('wordErr').textContent = ''; store.set('wg2', P); renderPick();
+};
+$('wordEdit').addEventListener('input', () => {
+  const w = chars($('wordEdit').value);
+  if (w.length < 3 || w.length > 8){ $('wordErr').textContent = 'کلمه باید ۳ تا ۸ حرف باشه'; return; }
+  $('wordErr').textContent = w.length !== P.players[P.cur].lv ? 'توجه: سطح این بازیکن ' + fa(P.players[P.cur].lv) + ' حرفیه، این ' + fa(w.length) + ' حرفه' : '';
+  const was = P.secret.join(''); P.secret = w; if (w.join('') !== was) P.cat = '';
+  $('word').textContent = w.join(''); $('wordCat').textContent = P.cat ? 'دسته: ' + P.cat : 'کلمه‌ی دستی'; store.set('wg2', P);
+});
 $('go').onclick = () => {
-  if (!P.secret.length) pickWord(P.players[P.cur].lv);
+  if (P.secret.length < 3 || P.secret.length > 8) pickWord(P.players[P.cur].lv);
+  editRow = -1;
   P.phase = 'play'; P.rows = []; P.status = 'play'; P.reason = ''; P.reveal = false; P.last = null;
   P.hint = $('showCat').checked && P.cat ? 'دسته: ' + P.cat : '';
   P.rem = ROUND; P.run = true; P.deadline = Date.now() + ROUND;
@@ -286,13 +334,29 @@ $('go').onclick = () => {
 $('addMin').onclick = () => { if (P.run) P.deadline += 60000; else P.rem += 60000; send(); };
 $('pause').onclick = () => { if (P.run){ P.rem = remNow(); P.run = false; } else { P.run = true; P.deadline = Date.now() + P.rem; } send(); };
 $('guessForm').addEventListener('submit', e => {
-  e.preventDefault(); if (P.status !== 'play') return;
+  e.preventDefault();
   const g = [...$('boxes').children].map(x => chars(x.value)[0] || '');
   if (!g.some(Boolean)){ $('msg').textContent = 'هیچ حرفی وارد نشده'; return; }
   const m = evaluate(g, P.secret);
+  if (editRow >= 0){
+    // درست کردن ردیف قبلی؛ اگه دور تموم شده بود و حالا وضعیت عوض شد، امتیاز برمی‌گرده
+    const wasWon = P.status === 'won';
+    if (wasWon && P.last){ const pl = P.players[P.cur]; pl.s -= P.last.pts; if (P.last.up) pl.lv--; else pl.done = false; P.last = null; }
+    P.rows[editRow] = {l: g, m}; const r = editRow; editRow = -1;
+    [...$('boxes').children].forEach(x => x.value = '');
+    $('msg').textContent = 'ردیف ' + fa(r + 1) + ' درست شد: ' + rowNote(m);
+    if (P.status !== 'play'){ P.status = 'play'; P.reason = ''; P.used.pop(); if (P.rem <= 0) P.rem = 30000; P.run = true; P.deadline = Date.now() + P.rem; }
+    if (P.rows.some(x => x.m.every(y => y === 'c'))){ P.rows = P.rows.slice(0, P.rows.findIndex(x => x.m.every(y => y === 'c')) + 1); endRound(true); }
+    else if (P.rows.length >= MAX) endRound(false);
+    else send();
+    return;
+  }
+  if (P.status !== 'play') return;
   P.rows.push({l: g, m}); [...$('boxes').children].forEach(x => x.value = '');
   $('msg').textContent = rowNote(m);
-  if (m.every(x => x === 'c')) endRound(true);
+  const won = m.every(x => x === 'c');
+  if (!won && $('pingSfx').checked){ P.ping = {c: m.filter(x => x === 'c').length, p: m.filter(x => x === 'p').length, n: m.length, k: Date.now()}; P.vol = $('vol').value / 100; }
+  if (won) endRound(true);
   else if (P.rows.length >= MAX) endRound(false);
   else { send(); $('boxes').children[0].focus(); }
 });
@@ -321,17 +385,22 @@ $('resetAll').onclick = () => {
 
 /* ---------- موزیک ---------- */
 function renderMusic(){
+  const bb = $('bgTracks'); bb.textContent = '';
+  const bcur = P.bg && P.bg.i >= 0 ? P.bg.i : -1;
+  BG.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.n; b.setAttribute('aria-pressed', i === bcur);
+    b.onclick = () => { P.bg = {i, k: Date.now()}; P.bgv = $('bgVol').value / 100; send(); }; bb.appendChild(b); });
+  $('bgNow').textContent = bcur >= 0 ? 'روی تلویزیون: ' + BG[bcur].n + ' (تکرار تا توقف)' : 'یکی رو انتخاب کن؛ تا توقف نزنی تکرار می‌شه';
   const box = $('tracks'); box.textContent = '';
-  const cur = P.mus && P.mus.i >= 0 && (TUNES[P.mus.i].loop || Date.now() - P.mus.k < 20000) ? P.mus.i : -1;
-  TUNES.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = (t.loop ? '↻ ' : '') + t.n; if (t.loop) b.className = 'lp';
-    b.setAttribute('aria-pressed', i === cur); b.onclick = () => { P.mus = {i, k: Date.now()}; P.vol = $('vol').value / 100; send(); }; box.appendChild(b); });
-  $('nowPlay').textContent = cur >= 0 ? 'روی تلویزیون: ' + TUNES[cur].n + (TUNES[cur].loop ? ' (تکرار تا توقف)' : '') : 'آهنگ‌های ↻ تا وقتی توقف نزنی تکرار می‌شن';
+  FX.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.n;
+    b.onclick = () => { P.mus = {i, k: Date.now()}; P.vol = $('vol').value / 100; send(); }; box.appendChild(b); });
 }
-$('mStop').onclick = () => { P.mus = {i: -1, k: Date.now()}; send(); };
-let vt = 0;
+$('bgStop').onclick = () => { P.bg = {i: -1, k: Date.now()}; send(); };
+let vt = 0, bvt = 0;
 $('vol').addEventListener('input', () => { P.vol = $('vol').value / 100; store.set('wg2-vol', +$('vol').value); clearTimeout(vt); vt = setTimeout(send, 150); });
+$('bgVol').addEventListener('input', () => { P.bgv = $('bgVol').value / 100; store.set('wg2-bgvol', +$('bgVol').value); clearTimeout(bvt); bvt = setTimeout(send, 150); });
 $('autoSfx').addEventListener('change', () => store.set('wg2-auto', $('autoSfx').checked));
-{ const sv = store.get('wg2-vol'), sa = store.get('wg2-auto'); if (sv != null) $('vol').value = sv; if (sa != null) $('autoSfx').checked = sa; }
+$('pingSfx').addEventListener('change', () => store.set('wg2-ping', $('pingSfx').checked));
+{ const sv = store.get('wg2-vol'), sa = store.get('wg2-auto'), bv = store.get('wg2-bgvol'), sp = store.get('wg2-ping'); if (sv != null) $('vol').value = sv; if (sa != null) $('autoSfx').checked = sa; if (bv != null) $('bgVol').value = bv; if (sp != null) $('pingSfx').checked = sp; }
 
 /* ---------- اتصال و قفل ---------- */
 function showConn(){ const tv = Date.now() - lastTv < 20000; setConn($('cConn'), netUp, !netUp ? 'در حال اتصال…' : tv ? 'تلویزیون وصله' : 'وصل · منتظر تلویزیون'); }

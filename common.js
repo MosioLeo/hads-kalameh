@@ -11,8 +11,8 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
 
-/* ---------- آهنگ‌های طنز: با صدای ساخته‌شده در مرورگر ---------- */
-const TUNES = [
+/* ---------- صدا: دو کانال جدا — پس‌زمینه (تکرار) و افکت (یک‌بار) ---------- */
+const FX = [
  {n:'دلقک بازیگوش', bpm:170, v:[
   {w:'square', g:.09, r:2, s:'72:1 74:.5 76:.5 72:1 67:1 69:.5 71:.5 72:.5 74:.5 76:2 77:1 76:.5 74:.5 72:1 69:1 67:.5 69:.5 71:.5 74:.5 72:2'},
   {w:'triangle', g:.22, r:2, s:'48:1 55:1 48:1 55:1 53:1 57:1 48:1 55:1 53:1 60:1 50:1 57:1 43:1 50:1 48:2'}]},
@@ -41,41 +41,69 @@ const TUNES = [
   {w:'sine', g:.25, r:4, s:'36:1 43:1 41:1 43:1'}]},
  {n:'جوجه‌های عجول', bpm:220, v:[
   {w:'sine', g:.16, st:.5, r:3, s:'84:.25 0:.25 86:.25 0:.25 88:.5 84:.25 0:.25 91:.5 0:.5 89:.25 88:.25 86:.25 84:.25 86:.5 0:.5'},
-  {w:'square', g:.05, r:6, s:'48:.5 0:.5 55:.5 0:.5'}]},
- {n:'جدول مسابقه', loop:1, bpm:118, v:[
-  {w:'sawtooth', g:.12, lp:900, r:4, s:'36:.5 36:.5 43:.5 36:.5 41:.5 41:.5 43:.5 38:.5'},
-  {w:'square', g:.035, st:.6, r:2, s:'60:.25 63:.25 67:.25 72:.25 60:.25 63:.25 67:.25 72:.25 65:.25 68:.25 72:.25 77:.25 67:.25 70:.25 74:.25 79:.25'},
-  {w:'click', g:.25, r:16, s:'98:.5 90:.5'}]},
- {n:'وقت فکر کردن', loop:1, bpm:92, v:[
-  {w:'sine', g:.28, r:8, s:'33:1 0:1'},
-  {w:'click', g:.4, r:16, s:'96:1'},
-  {w:'triangle', g:.07, r:1, s:'0:4 64:1 0:1 63:1 0:1 0:4 67:1 0:1 66:1 0:1'}]},
- {n:'هیجان دور آخر', loop:1, bpm:150, v:[
-  {w:'sawtooth', g:.12, lp:1100, r:4, s:'38:.25 38:.25 50:.25 38:.25 38:.25 50:.25 41:.25 43:.25'},
-  {w:'square', g:.04, st:.5, r:2, s:'74:.5 72:.5 74:.5 77:.5 76:.5 74:.5 72:.5 69:.5'},
-  {w:'click', g:.22, r:16, s:'100:.25 90:.25'}]},
- {n:'شوی شاد', loop:1, bpm:126, v:[
-  {w:'triangle', g:.22, r:2, s:'48:.5 0:.5 55:.5 0:.5 53:.5 0:.5 55:.5 0:.5 45:.5 0:.5 52:.5 0:.5 50:.5 0:.5 55:.5 0:.5'},
-  {w:'square', g:.05, st:.7, r:1, s:'72:.5 76:.5 79:.5 76:.5 77:1 74:1 72:.5 76:.5 79:.5 84:.5 83:1 79:1 81:.5 79:.5 77:.5 76:.5 74:1 76:.5 77:.5 79:.5 77:.5 76:.5 74:.5 72:2'},
-  {w:'click', g:.2, r:16, s:'96:.5 0:.5'}]}
+  {w:'square', g:.05, r:6, s:'48:.5 0:.5 55:.5 0:.5'}]}
 ];
-let actx = null, master = null, mStopT = 0, noiseBuf = null;
+/* موزیک‌های پس‌زمینه از روی آکورد ساخته می‌شن */
+const CHORD = {M: [0,4,7], m: [0,3,7], '7': [0,4,7,10], m7: [0,3,7,10], M7: [0,4,7,11]};
+const BG_DEFS = [
+  {n:'جدول مسابقه', bpm:118, prog:[[48,'m'],[53,'m'],[55,'7'],[48,'m']], bass:'0:.5 0:.5 7:.5 0:.5', arp:'0 1 2 3', arpW:'square', arpG:.035, step:.25, oct:12, kick:'1 0 0 0 1 0 0 0', hat:1},
+  {n:'وقت فکر کردن', bpm:84, prog:[[45,'m7'],[50,'m7'],[43,'7'],[48,'M7']], bass:'0:1 0:1 7:1 0:1', arp:'0 2 1 3', arpW:'sine', arpG:.06, step:.5, oct:24, kick:'1 0 0 0 0 0 0 0', hat:0, tick:1},
+  {n:'هیجان دور آخر', bpm:150, prog:[[50,'m'],[46,'M'],[48,'M'],[45,'m']], bass:'0:.25 0:.25 12:.25 0:.25', arp:'0 1 2 1', arpW:'square', arpG:.03, step:.25, oct:24, kick:'1 0 1 0 1 0 1 0', hat:1},
+  {n:'شوی شاد', bpm:126, prog:[[48,'M'],[45,'m'],[53,'M'],[55,'7']], bass:'0:.5 0:.5 7:.5 4:.5', arp:'0 1 2 1', arpW:'triangle', arpG:.07, step:.5, oct:24, kick:'1 0 0 0 1 0 0 0', hat:1},
+  {n:'کافه‌ی آروم', bpm:78, prog:[[45,'m7'],[50,'m7'],[43,'7'],[48,'M7']], bass:'0:1.5 7:.5 0:1 5:1', arp:'0 1 2 3 2 1', arpW:'triangle', arpG:.06, step:.5, oct:24, kick:'1 0 0 0 0 0 1 0', hat:0},
+  {n:'فانک بامزه', bpm:108, prog:[[40,'m7'],[40,'m7'],[45,'7'],[43,'7']], bass:'0:.5 0:.25 12:.25 0:.5 10:.5', arp:'2 3 2 1', arpW:'square', arpG:.03, step:.5, oct:24, kick:'1 0 0 1 1 0 0 0', hat:1},
+  {n:'ماجراجویی', bpm:100, prog:[[45,'m'],[41,'M'],[48,'M'],[43,'M']], bass:'0:1 0:.5 7:.5 0:1 7:1', arp:'0 1 2 1 2 1', arpW:'sawtooth', arpG:.025, step:.33, oct:24, kick:'1 0 0 0 1 0 1 0', hat:0},
+  {n:'شب بازی', bpm:70, prog:[[48,'M7'],[45,'m7'],[41,'M7'],[43,'7']], bass:'0:2 7:2', arp:'0 2 1 3', arpW:'sine', arpG:.08, step:.5, oct:36, kick:'0 0 0 0 0 0 0 0', hat:0},
+  {n:'بازی قدیمی', bpm:140, prog:[[48,'M'],[43,'M'],[45,'m'],[41,'M']], bass:'0:.5 12:.5 0:.5 12:.5', arp:'0 1 2 1', arpW:'square', arpG:.035, step:.25, oct:24, kick:'1 0 1 0 1 0 1 0', hat:1},
+  {n:'جشن و شادی', bpm:122, prog:[[53,'M'],[48,'M'],[50,'m'],[46,'M']], bass:'0:.75 7:.25 0:.5 7:.5 0:.75 12:.25 7:.5 4:.5', arp:'0 1 2 0 1 2 1 0', arpW:'triangle', arpG:.06, step:.25, oct:24, kick:'1 0 0 1 0 0 1 0', hat:1}
+];
+function buildBg(d){
+  const beats = 4, voices = [];
+  const bassStr = [], arpStr = [], kickStr = [], hatStr = [], tickStr = [];
+  d.prog.forEach(([root, q]) => {
+    const tones = CHORD[q];
+    // bass: pattern of semitone:beats repeated to fill 4 beats
+    let b = 0; const pat = d.bass.split(' ').map(x => x.split(':').map(Number));
+    while (b < beats - 1e-6) for (const [o, len] of pat){ if (b >= beats - 1e-6) break; const l = Math.min(len, beats - b); bassStr.push((root - 12 + o) + ':' + l); b += l; }
+    // arp
+    const order = d.arp.split(' ').map(Number); let a = 0, k = 0;
+    while (a < beats - 1e-6){ const t = tones[order[k % order.length] % tones.length]; const l = Math.min(d.step, beats - a); arpStr.push((root + d.oct + t) + ':' + l); a += l; k++; }
+    // drums: 8 slots of half beat
+    d.kick.split(' ').forEach(x => kickStr.push(x === '1' ? '36:.5' : '0:.5'));
+    if (d.hat) for (let h = 0; h < 8; h++) hatStr.push((h % 2 ? '100' : '0') + ':.5');
+    if (d.tick) for (let h = 0; h < 4; h++) tickStr.push((h % 2 ? '84' : '96') + ':1');
+  });
+  voices.push({w: 'triangle', g: .24, s: bassStr.join(' ')});
+  voices.push({w: d.arpW, g: d.arpG, st: .8, lp: d.arpW === 'sawtooth' ? 1600 : 0, s: arpStr.join(' ')});
+  voices.push({w: 'sine', g: .32, sl: -24, st: .35, s: kickStr.join(' ')});
+  if (hatStr.length) voices.push({w: 'click', g: .16, s: hatStr.join(' ')});
+  if (tickStr.length) voices.push({w: 'click', g: .32, s: tickStr.join(' ')});
+  return {n: d.n, bpm: d.bpm, v: voices};
+}
+const BG = BG_DEFS.map(buildBg);
+
+let actx = null, noiseBuf = null;
+const CH = { bg: {m: null, t: 0, vol: .5}, fx: {m: null, t: 0, vol: .7} };
 function audioCtx(){
   if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
   if (actx.state !== 'running') { try { actx.resume(); } catch(e){} }
   return actx;
 }
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
-function stopTune(quick){ clearTimeout(mStopT); if (master){ try { master.gain.setTargetAtTime(0, actx.currentTime, .05); const m = master; setTimeout(() => m.disconnect(), 300); } catch(e){} master = null; } }
-function playTune(i, vol, onEnd){
-  const c = audioCtx(); if (!c) return 0;
-  stopTune(true);
-  master = c.createGain(); master.gain.value = vol; master.connect(c.destination);
-  const t0 = c.currentTime + .06; let end = 0;
-  TUNES[i].v.forEach(v => {
-    const beat = 60 / TUNES[i].bpm, notes = v.s.trim().split(/\s+/).map(x => x.split(':').map(Number));
-    let bus = master;
-    if (v.lp){ bus = c.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = v.lp; bus.connect(master); }
+function stopCh(name){
+  const ch = CH[name]; clearTimeout(ch.t);
+  if (ch.m){ try { const m = ch.m; m.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => m.disconnect(), 300); } catch(e){} ch.m = null; }
+  if (name === 'fx') duck(false);
+}
+function setVol(name, v){ CH[name].vol = v; const m = CH[name].m; if (m) try { m.gain.setTargetAtTime(name === 'bg' && ducked ? v * .35 : v, actx.currentTime, .05); } catch(e){} }
+let ducked = false;
+function duck(on){ ducked = on; const m = CH.bg.m; if (m && actx) try { m.gain.setTargetAtTime(on ? CH.bg.vol * .35 : CH.bg.vol, actx.currentTime, .08); } catch(e){} }
+function schedule(c, bus, tune, t0){
+  let end = 0;
+  tune.v.forEach(v => {
+    const beat = 60 / tune.bpm, notes = v.s.trim().split(/\s+/).map(x => x.split(':').map(Number));
+    let out = bus;
+    if (v.lp){ out = c.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = v.lp; out.connect(bus); }
     let t = t0;
     for (let r = 0; r < (v.r || 1); r++) notes.forEach(([m, b], idx) => {
       const d = b * beat;
@@ -83,7 +111,7 @@ function playTune(i, vol, onEnd){
         const len = d * (v.st || .9), g = c.createGain();
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + .01);
         g.gain.setValueAtTime(v.g, t + Math.max(.02, len - .04)); g.gain.linearRampToValueAtTime(0, t + len);
-        g.connect(bus);
+        g.connect(out);
         if (v.w === 'click'){
           if (!noiseBuf){ noiseBuf = c.createBuffer(1, c.sampleRate * .04, c.sampleRate); const a = noiseBuf.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = (Math.random() * 2 - 1) * (1 - k / a.length); }
           const n = c.createBufferSource(), f = c.createBiquadFilter(); n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = mf(m); f.Q.value = 8;
@@ -99,10 +127,34 @@ function playTune(i, vol, onEnd){
     });
     end = Math.max(end, t - t0);
   });
-  mStopT = setTimeout(() => { if (TUNES[i].loop){ playTune(i, master ? master.gain.value : vol, onEnd); return; } master = null; if (onEnd) onEnd(); }, (end - .02) * 1000);
   return end;
 }
-
+function playOn(name, tune, loop, onEnd){
+  const c = audioCtx(); if (!c || !tune) return;
+  const ch = CH[name]; stopCh(name);
+  ch.m = c.createGain(); ch.m.gain.value = name === 'bg' && ducked ? ch.vol * .35 : ch.vol; ch.m.connect(c.destination);
+  const bus = ch.m;
+  if (name === 'fx') duck(true);
+  const run = t0 => {
+    const len = schedule(c, bus, tune, t0);
+    ch.t = setTimeout(() => {
+      if (ch.m !== bus) return;
+      if (loop) run(t0 + len);
+      else { ch.m = null; try { setTimeout(() => bus.disconnect(), 400); } catch(e){} if (name === 'fx') duck(false); if (onEnd) onEnd(); }
+    }, Math.max(50, (t0 + len - c.currentTime - .25) * 1000));
+  };
+  run(c.currentTime + .06);
+}
+/* صدای کوتاه بعد از هر حدس، بر اساس اینکه چقدر نزدیک شدن */
+function sting(c, p, n){
+  const score = (c + p * .5) / Math.max(1, n);
+  let notes;
+  if (score === 0) notes = '55:.5 50:1';
+  else if (score < .34) notes = '60:.25 64:.5';
+  else if (score < .67) notes = '60:.25 64:.25 67:.5';
+  else notes = '60:.2 64:.2 67:.2 72:.6';
+  playOn('fx', {n: '', bpm: 120, v: [{w: score === 0 ? 'sawtooth' : 'square', g: .08, lp: score === 0 ? 900 : 0, s: notes}]}, false);
+}
 
 
 /* حرف خالی = '' ؛ علامت‌ها: c درست، p جابجا، a نیست، e خالی */
@@ -139,8 +191,11 @@ function clean(d){
     hint: d.hint ? String(d.hint).slice(0, 80) : '',
     timer: d.timer && typeof d.timer === 'object' ? { rem: Math.max(0, Number(d.timer.rem) || 0), run: !!d.timer.run } : { rem: 0, run: false },
     last: d.last && typeof d.last === 'object' ? { who: String(d.last.who || '').slice(0, 24), pts: Number(d.last.pts) || 0, up: !!d.last.up } : null,
-    mus: d.mus && typeof d.mus === 'object' ? { i: Math.max(-1, Math.min(TUNES.length - 1, parseInt(d.mus.i, 10))), k: Number(d.mus.k) || 0 } : null,
+    mus: d.mus && typeof d.mus === 'object' ? { i: Math.max(-1, Math.min(FX.length - 1, parseInt(d.mus.i, 10))), k: Number(d.mus.k) || 0 } : null,
+    bg: d.bg && typeof d.bg === 'object' ? { i: Math.max(-1, Math.min(BG.length - 1, parseInt(d.bg.i, 10))), k: Number(d.bg.k) || 0 } : null,
+    ping: d.ping && typeof d.ping === 'object' ? { c: +d.ping.c || 0, p: +d.ping.p || 0, n: +d.ping.n || 1, k: Number(d.ping.k) || 0 } : null,
     vol: Math.max(0, Math.min(1, Number(d.vol ?? .7))),
+    bgv: Math.max(0, Math.min(1, Number(d.bgv ?? .4))),
     t: Number(d.t) || 0
   };
 }
