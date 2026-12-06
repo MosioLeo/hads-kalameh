@@ -181,7 +181,7 @@ function effects(prev, S){
 }
 function tvApply(d){
   const S = clean(d); if (!S) return;
-  if (tvS && S.id === tvS.id && S.t < tvS.t) return;
+  if (tvS && S.id === tvS.id && S.t <= tvS.t) return; // پیام تکراری از سرور دوم
   const flipFrom = tvS && S.id === tvS.id && S.rows.length > tvS.rows.length ? tvS.rows.length : null;
   const first = lastMusK === null;
   if (first){ lastMusK = S.mus ? S.mus.k : 0; lastBgK = S.bg ? S.bg.k : 0; lastPingK = S.ping ? S.ping.k : 0;
