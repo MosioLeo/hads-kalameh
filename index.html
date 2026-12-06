@@ -9,30 +9,45 @@
 <style>
 :root{color-scheme:dark;--bg:#0E1117;--card:#171B24;--line:#2A303B;--ink:#F3F5F9;--mute:#A4ACBC;--acc:#F2C14E;--c:#2E9E57;--p:#E0A526;--a:#3A404C}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Vazirmatn,Tahoma,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Vazirmatn,Tahoma,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:40px;padding:0 16px;font-weight:700}
 [hidden]{display:none!important}
 .tile{display:flex;align-items:center;justify-content:center;border-radius:calc(var(--s)*.16);width:var(--s);height:var(--s);font-size:calc(var(--s)*.56);font-weight:900;border:3px solid var(--line);line-height:1}
 .tile.c{background:var(--c);border-color:var(--c);color:#fff}.tile.p{background:var(--p);border-color:var(--p);color:#1E1500}.tile.a{background:var(--a);border-color:var(--a);color:#E6E9EF}
-.tile.t{border-color:#8A93A8;background:#1A1F28}
+.tile.e{border-style:dashed;border-color:#454C5A}
 .flip{animation:flip .55s ease both}@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.pop{animation:pop .15s ease}@keyframes pop{50%{transform:scale(1.08)}}
-.grid{display:flex;flex-direction:column;gap:calc(var(--s)*.12)}.row{display:flex;gap:calc(var(--s)*.12)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C0533B;margin-inline-end:8px}.dot.on{background:#3CCB72}
-#tv{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2vh;padding:3vh 4vw}
-.tvh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.tvh h1{margin:0;font-size:clamp(28px,3.4vw,64px);font-weight:900}
-.chip{padding:.4em 1.1em;border-radius:999px;background:var(--card);font-size:clamp(16px,1.6vw,32px);font-weight:700;white-space:nowrap}
+#tv{height:100vh;display:flex;flex-direction:column;gap:1.6vh;padding:2.6vh 3vw}
+.tvh{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tvh h1{margin:0;font-size:clamp(26px,2.8vw,54px);font-weight:900;line-height:1.05}
+.chip{padding:.35em 1em;border-radius:999px;background:var(--card);font-size:clamp(15px,1.4vw,28px);font-weight:700;white-space:nowrap}
 .chip b{color:var(--acc)}
-#tvGrid{--s:min(calc((100vh - 32vh) / 6.8),calc(88vw / (var(--n) * 1.12)))}
-#tvMsg{min-height:1.4em;font-size:clamp(22px,2.4vw,48px);font-weight:800;text-align:center}
+#turn{font-size:clamp(18px,1.9vw,38px)}
+#timer{font-size:clamp(26px,3.2vw,64px);font-weight:900;font-variant-numeric:tabular-nums;padding:.1em .8em;border-radius:18px;background:var(--card);min-width:4.2em;text-align:center}
+#timer.low{background:#4A1A1A;color:#FF9C8A;animation:pulse 1s infinite}#timer.off{opacity:.45}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.main{flex:1;display:flex;gap:3vw;align-items:center;justify-content:center}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:1.6vh}
+#tvGrid{--s:min(calc((100vh - 30vh) / 6.9),calc(46vw / (var(--n) * 1.12)));display:flex;flex-direction:column;gap:calc(var(--s)*.12)}
+.rw{display:flex;align-items:center;gap:1.2vw}
+.row{display:flex;gap:calc(var(--s)*.12)}
+.note{width:clamp(90px,10vw,200px);color:var(--mute);font-size:clamp(14px,1.3vw,26px);font-weight:700;white-space:nowrap}
+#tvMsg{min-height:1.4em;font-size:clamp(20px,2.2vw,44px);font-weight:800;text-align:center}
 #tvMsg.win{color:#5BE08A}#tvMsg.lose{color:var(--acc)}
-#tvHint{max-width:80vw;padding:.5em 1.4em;border-radius:999px;background:#2A2410;color:var(--acc);font-size:clamp(20px,2.1vw,42px);font-weight:700;text-align:center}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4vw;color:var(--mute);font-size:clamp(14px,1.3vw,26px)}
-.legend span{display:flex;align-items:center;gap:.6em}.legend i{width:1.3em;height:1.3em;border-radius:.3em;display:inline-block}
-#tvSound{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:.6em 1.4em;border-radius:14px;background:#3A1F1F;color:#FFD1C7;font-size:clamp(16px,1.4vw,28px);font-weight:700;text-align:center;max-width:90vw}
-#tvNow{position:fixed;bottom:20px;right:24px;color:var(--mute);font-size:clamp(14px,1.2vw,24px)}
-#fsBtn{position:fixed;bottom:16px;left:16px;background:var(--card);color:var(--mute);opacity:.35;font-size:14px}
+#tvHint{max-width:60vw;padding:.4em 1.3em;border-radius:999px;background:#2A2410;color:var(--acc);font-size:clamp(18px,1.8vw,36px);font-weight:700;text-align:center}
+.board{width:clamp(240px,24vw,460px);align-self:stretch;display:flex;flex-direction:column;gap:1vh;background:var(--card);border-radius:22px;padding:2.2vh 1.4vw}
+.board h2{margin:0 0 .4vh;font-size:clamp(18px,1.7vw,34px)}
+.pl{display:flex;align-items:center;gap:.8vw;padding:.9vh .8vw;border-radius:14px;border:2px solid transparent;font-size:clamp(16px,1.5vw,30px)}
+.pl.cur{border-color:var(--acc);background:#221E10}
+.pl .rk{width:1.6em;color:var(--mute);font-weight:800;text-align:center}
+.pl .nm{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .lv{font-size:.72em;color:var(--mute);white-space:nowrap}
+.pl .sc{font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums;min-width:2.6em;text-align:left}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2vw;color:var(--mute);font-size:clamp(13px,1.15vw,24px)}
+.legend span{display:flex;align-items:center;gap:.5em}.legend i{width:1.2em;height:1.2em;border-radius:.3em;display:inline-block}
+#tvSound{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:.6em 1.4em;border-radius:14px;background:#3A1F1F;color:#FFD1C7;font-size:clamp(16px,1.4vw,28px);font-weight:700;text-align:center;max-width:90vw;z-index:5}
+#tvNow{position:fixed;bottom:14px;right:20px;color:var(--mute);font-size:clamp(13px,1.1vw,22px)}
+#fsBtn{position:fixed;bottom:12px;left:12px;background:var(--card);color:var(--mute);opacity:.3;font-size:14px}
 #fsBtn:hover,#fsBtn:focus-visible{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -41,18 +56,29 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:40px;p
 <section id="tv">
   <div class="tvh">
     <h1>حدس کلمه</h1>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end">
+    <div class="chip" id="turn">منتظر شروع…</div>
+    <div id="timer" class="off">۲:۰۰</div>
+    <div style="display:flex;gap:10px">
       <div class="chip" id="tvTry">فرصت <b>۰</b> از ۶</div>
       <div class="chip" id="tvConn"><span class="dot"></span>در حال اتصال</div>
     </div>
   </div>
-  <div class="grid" id="tvGrid" style="--n:6"></div>
-  <div id="tvMsg">منتظر شروع بازی…</div>
-  <div id="tvHint" hidden></div>
+  <div class="main">
+    <div class="stage">
+      <div id="tvGrid" style="--n:4"></div>
+      <div id="tvMsg"></div>
+      <div id="tvHint" hidden></div>
+    </div>
+    <aside class="board" aria-label="جدول امتیاز">
+      <h2>امتیازها</h2>
+      <div id="board"></div>
+    </aside>
+  </div>
   <div class="legend">
-    <span><i style="background:var(--c)"></i>حرف درست، جای درست</span>
-    <span><i style="background:var(--p)"></i>حرف هست، جاش فرق داره</span>
-    <span><i style="background:var(--a)"></i>این حرف نیست</span>
+    <span><i style="background:var(--c)"></i>درست و سر جاش</span>
+    <span><i style="background:var(--p)"></i>هست، جابجا</span>
+    <span><i style="background:var(--a)"></i>نیست</span>
+    <span><i style="border:2px dashed #555"></i>خالی</span>
   </div>
   <div id="tvSound" hidden>برای روشن شدن صدا، یه بار روی صفحه بزن یا دکمه‌ی تأیید ریموت رو فشار بده</div>
   <div id="tvNow" hidden></div>
@@ -62,12 +88,29 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:40px;p
 <script src="common.js"></script>
 <script>
 {
-let tvS = null, lastMusK = null;
+let tvS = null, lastMusK = null, deadline = 0, frozen = 120000, running = false;
+function tick(){
+  const rem = running ? deadline - Date.now() : frozen;
+  const el = $('timer'); el.textContent = mmss(rem);
+  el.className = !tvS || tvS.status !== 'play' ? 'off' : (rem <= 20000 ? 'low' : '');
+}
+setInterval(tick, 250);
+function drawBoard(S){
+  const b = $('board'); b.textContent = '';
+  const list = S.players.map((p, i) => ({...p, i})).sort((a, c) => c.s - a.s);
+  list.forEach((p, k) => {
+    const r = document.createElement('div'); r.className = 'pl' + (p.i === S.cur ? ' cur' : '');
+    const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = fa(k + 1);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.n;
+    const lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = p.done ? 'قهرمان' : fa(p.lv) + ' حرفی';
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fa(p.s);
+    r.append(rk, nm, lv, sc); b.appendChild(r);
+  });
+}
 function tvApply(d){
   const S = clean(d); if (!S) return;
   if (tvS && S.id === tvS.id && S.t < tvS.t) return;
   const flipFrom = tvS && S.id === tvS.id && S.rows.length > tvS.rows.length ? tvS.rows.length : null;
-  const prevTyping = tvS ? tvS.typing : '';
   if (S.mus){
     if (lastMusK === null) lastMusK = S.mus.k;
     else if (S.mus.k !== lastMusK){
@@ -82,21 +125,23 @@ function tvApply(d){
   } else if (lastMusK === null) lastMusK = 0;
   if (master && tvS && S.vol !== tvS.vol){ try { master.gain.setTargetAtTime(S.vol, actx.currentTime, .05); } catch(e){} }
   tvS = S;
-  drawGrid($('tvGrid'), S, flipFrom);
-  if (S.typing.length > prevTyping.length && S.status === 'play'){
-    const row = $('tvGrid').children[S.rows.length], cell = row && row.children[S.typing.length - 1];
-    if (cell) cell.classList.add('pop');
-  }
+  running = S.timer.run && S.status === 'play'; frozen = S.timer.rem; deadline = Date.now() + S.timer.rem;
+  drawGrid($('tvGrid'), S, flipFrom, true);
+  drawBoard(S);
+  const p = S.players[S.cur];
+  $('turn').textContent = p ? 'نوبت ' + p.n + ' · ' + fa(S.len) + ' حرفی' : 'منتظر شروع…';
   $('tvTry').innerHTML = 'فرصت <b></b> از ۶'; $('tvTry').querySelector('b').textContent = fa(S.rows.length);
   const m = $('tvMsg'); m.className = '';
-  if (S.status === 'won'){ m.textContent = 'آفرین! درست حدس زدید: ' + (S.answer || ''); m.className = 'win'; }
-  else if (S.status === 'lost'){ m.textContent = 'جواب این بود: ' + (S.answer || ''); m.className = 'lose'; }
-  else if (S.status === 'play'){ m.textContent = S.answer ? 'جواب: ' + S.answer : 'کلمه‌ی ' + fa(S.len) + ' حرفی'; if (S.answer) m.className = 'lose'; }
-  else m.textContent = 'منتظر شروع بازی…';
+  if (S.status === 'won' && S.last){ m.textContent = 'آفرین ' + S.last.who + '! +' + fa(S.last.pts) + ' امتیاز' + (S.last.up ? ' · رفت سطح بعد' : ''); m.className = 'win'; }
+  else if (S.status === 'lost'){ m.textContent = (S.reason === 'time' ? 'وقت تموم شد! ' : '') + 'جواب: ' + (S.answer || ''); m.className = 'lose'; }
+  else if (S.status === 'play'){ m.textContent = S.answer ? 'جواب: ' + S.answer : ''; if (S.answer) m.className = 'lose'; }
+  else if (S.status === 'ready') m.textContent = p ? 'آماده باش ' + p.n + '!' : '';
+  else m.textContent = '';
   $('tvHint').hidden = !S.hint || S.status === 'idle';
   $('tvHint').textContent = !S.hint ? '' : (S.hint.startsWith('دسته:') ? S.hint : 'راهنما: ' + S.hint);
+  tick();
 }
-drawGrid($('tvGrid'), {len: 6, rows: [], typing: '', status: 'idle'});
+drawGrid($('tvGrid'), {len: 4, rows: []}, null, true);
 const unlock = () => { const c = audioCtx(); setTimeout(() => { if (c && c.state === 'running') $('tvSound').hidden = true; }, 150); };
 document.addEventListener('click', unlock); document.addEventListener('keydown', unlock); document.addEventListener('touchend', unlock);
 setTimeout(() => { const c = audioCtx(); $('tvSound').hidden = !!(c && c.state === 'running'); }, 400);
@@ -104,7 +149,7 @@ $('fsBtn').onclick = async () => {
   try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(e){}
   try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch(e){}
 };
-const sync = connectSync((sub, d) => { if (sub === 'state') tvApply(d); }, up => setConn($('tvConn'), up, up ? 'وصل' : 'قطع، در حال اتصال دوباره'));
+const sync = connectSync((sub, d) => { if (sub === 'state') tvApply(d); }, up => setConn($('tvConn'), up, up ? 'وصل' : 'در حال اتصال…'));
 setInterval(() => sync.publish('tv', {at: Date.now()}, false), 8000);
 setTimeout(() => sync.publish('tv', {at: Date.now()}, false), 1500);
 }

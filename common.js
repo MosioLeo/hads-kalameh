@@ -1,21 +1,15 @@
-/* مشترک بین تلویزیون و کنترل پنل */
+/* مشترک بین تلویزیون و کنترل پنل — نسخه‌ی مسابقه */
 const $ = id => document.getElementById(id);
 const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-const norm = s => String(s || '').replace(/ي/g, 'ی').replace(/ى/g, 'ی').replace(/ك/g, 'ک').replace(/[ً-ْٰ‌‍\s\-ـ]/g, '');
+const norm = s => String(s || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ً-ْٰ‌‍\s\-ـ]/g, '');
 const chars = s => Array.from(norm(s));
-const MAX = 6;
+const MAX = 6, LEVELS = [4, 5, 6];
+const MULT = {4: 10, 5: 15, 6: 20};
+const points = (len, tries) => Math.max(1, 7 - tries) * (MULT[len] || 10);
 const WORDS = {"خنده‌دار": ["قلقلک", "شلوارک", "دمپایی", "پیژامه", "کله‌پاچه", "خروپف", "سکسکه", "بادکنک", "فرفره", "پشمک", "گوگولی", "شیطونک", "خمیازه", "شلغم", "کدوتنبل", "شلخته", "پاپیون", "دستپاچه", "دلقک", "آروغ", "عطسه", "کچل", "هالو", "جیغ‌جیغو", "غرغرو", "تنبلی", "خوابالو", "کلاه‌گیس", "قهقهه", "دماغ", "سبیل", "لپ‌گلی", "وروجک", "فسقلی", "بامزه", "شکمو", "زبون‌دراز", "دمپختک"], "خوراکی": ["بستنی", "شکلات", "زولبیا", "بامیه", "فالوده", "شیرینی", "آبنبات", "ساندویچ", "سمبوسه", "شله‌زرد", "پرتقال", "نارنگی", "خیارشور", "هندوانه", "خربزه", "لواشک", "پیتزا", "ماکارونی", "کباب", "حلیم", "ترشی", "مربا", "کوفته", "کلوچه", "باقلوا", "آش‌رشته", "ته‌دیگ", "قیمه", "دلمه", "پفیلا", "ژله", "کیک", "پنیر", "گردو", "پسته"], "حیوون": ["زرافه", "کانگورو", "خرگوش", "سنجاب", "پنگوئن", "کرگدن", "لاک‌پشت", "هزارپا", "سوسمار", "قورباغه", "اسب‌آبی", "شترمرغ", "بوقلمون", "عنکبوت", "پروانه", "گورخر", "دلفین", "مارمولک", "طوطی", "خفاش", "کفتار", "گوسفند", "جغد", "هشت‌پا", "فیل", "پلنگ", "میمون", "کوسه", "خرچنگ", "سوسک"], "وسایل": ["یخچال", "قابلمه", "مسواک", "دوچرخه", "کمربند", "گلدان", "صندلی", "بخاری", "اتوبوس", "هواپیما", "تختخواب", "دفترچه", "عینک", "بالش", "پنکه", "کفگیر", "آبپاش", "جاروبرقی", "ماهیتابه", "قوری", "سماور", "چمدان", "موبایل", "کلید", "دستکش", "بادبزن", "آینه", "ترازو"], "جاها": ["اصفهان", "شیراز", "تبریز", "همدان", "استانبول", "پاریس", "سینما", "رستوران", "نانوایی", "دریاچه", "کوهستان", "بیابان", "آرایشگاه", "بیمارستان", "آشپزخانه", "فرودگاه", "مدرسه", "کتابخانه", "باغ‌وحش", "استخر", "قبرس", "جزیره", "پارکینگ", "کلیسا", "بازار"]};
-const store = {
-  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-};
-
-function evaluate(g, s){
-  const m = g.map(() => 'a'), left = {};
-  s.forEach((ch, i) => { if (g[i] === ch) m[i] = 'c'; else left[ch] = (left[ch] || 0) + 1; });
-  g.forEach((ch, i) => { if (m[i] !== 'c' && left[ch] > 0) { m[i] = 'p'; left[ch]--; } });
-  return m;
-}
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
 
 /* ---------- آهنگ‌های طنز: با صدای ساخته‌شده در مرورگر ---------- */
 const TUNES = [
@@ -47,7 +41,23 @@ const TUNES = [
   {w:'sine', g:.25, r:4, s:'36:1 43:1 41:1 43:1'}]},
  {n:'جوجه‌های عجول', bpm:220, v:[
   {w:'sine', g:.16, st:.5, r:3, s:'84:.25 0:.25 86:.25 0:.25 88:.5 84:.25 0:.25 91:.5 0:.5 89:.25 88:.25 86:.25 84:.25 86:.5 0:.5'},
-  {w:'square', g:.05, r:6, s:'48:.5 0:.5 55:.5 0:.5'}]}
+  {w:'square', g:.05, r:6, s:'48:.5 0:.5 55:.5 0:.5'}]},
+ {n:'جدول مسابقه', loop:1, bpm:118, v:[
+  {w:'sawtooth', g:.12, lp:900, r:4, s:'36:.5 36:.5 43:.5 36:.5 41:.5 41:.5 43:.5 38:.5'},
+  {w:'square', g:.035, st:.6, r:2, s:'60:.25 63:.25 67:.25 72:.25 60:.25 63:.25 67:.25 72:.25 65:.25 68:.25 72:.25 77:.25 67:.25 70:.25 74:.25 79:.25'},
+  {w:'click', g:.25, r:16, s:'98:.5 90:.5'}]},
+ {n:'وقت فکر کردن', loop:1, bpm:92, v:[
+  {w:'sine', g:.28, r:8, s:'33:1 0:1'},
+  {w:'click', g:.4, r:16, s:'96:1'},
+  {w:'triangle', g:.07, r:1, s:'0:4 64:1 0:1 63:1 0:1 0:4 67:1 0:1 66:1 0:1'}]},
+ {n:'هیجان دور آخر', loop:1, bpm:150, v:[
+  {w:'sawtooth', g:.12, lp:1100, r:4, s:'38:.25 38:.25 50:.25 38:.25 38:.25 50:.25 41:.25 43:.25'},
+  {w:'square', g:.04, st:.5, r:2, s:'74:.5 72:.5 74:.5 77:.5 76:.5 74:.5 72:.5 69:.5'},
+  {w:'click', g:.22, r:16, s:'100:.25 90:.25'}]},
+ {n:'شوی شاد', loop:1, bpm:126, v:[
+  {w:'triangle', g:.22, r:2, s:'48:.5 0:.5 55:.5 0:.5 53:.5 0:.5 55:.5 0:.5 45:.5 0:.5 52:.5 0:.5 50:.5 0:.5 55:.5 0:.5'},
+  {w:'square', g:.05, st:.7, r:1, s:'72:.5 76:.5 79:.5 76:.5 77:1 74:1 72:.5 76:.5 79:.5 84:.5 83:1 79:1 81:.5 79:.5 77:.5 76:.5 74:1 76:.5 77:.5 79:.5 77:.5 76:.5 74:.5 72:2'},
+  {w:'click', g:.2, r:16, s:'96:.5 0:.5'}]}
 ];
 let actx = null, master = null, mStopT = 0, noiseBuf = null;
 function audioCtx(){
@@ -56,10 +66,10 @@ function audioCtx(){
   return actx;
 }
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
-function stopTune(){ clearTimeout(mStopT); if (master){ try { master.gain.setTargetAtTime(0, actx.currentTime, .05); const m = master; setTimeout(() => m.disconnect(), 300); } catch(e){} master = null; } }
+function stopTune(quick){ clearTimeout(mStopT); if (master){ try { master.gain.setTargetAtTime(0, actx.currentTime, .05); const m = master; setTimeout(() => m.disconnect(), 300); } catch(e){} master = null; } }
 function playTune(i, vol, onEnd){
   const c = audioCtx(); if (!c) return 0;
-  stopTune();
+  stopTune(true);
   master = c.createGain(); master.gain.value = vol; master.connect(c.destination);
   const t0 = c.currentTime + .06; let end = 0;
   TUNES[i].v.forEach(v => {
@@ -89,48 +99,74 @@ function playTune(i, vol, onEnd){
     });
     end = Math.max(end, t - t0);
   });
-  mStopT = setTimeout(() => { master = null; if (onEnd) onEnd(); }, (end + .3) * 1000);
+  mStopT = setTimeout(() => { if (TUNES[i].loop){ playTune(i, master ? master.gain.value : vol, onEnd); return; } master = null; if (onEnd) onEnd(); }, (end - .02) * 1000);
   return end;
 }
 
+
+
+/* حرف خالی = '' ؛ علامت‌ها: c درست، p جابجا، a نیست، e خالی */
+function evaluate(g, s){
+  const m = g.map(ch => ch ? 'a' : 'e'), left = {};
+  s.forEach((ch, i) => { if (g[i] === ch) m[i] = 'c'; else left[ch] = (left[ch] || 0) + 1; });
+  g.forEach((ch, i) => { if (ch && m[i] !== 'c' && left[ch] > 0){ m[i] = 'p'; left[ch]--; } });
+  return m;
+}
+function rowNote(m){
+  const c = m.filter(x => x === 'c').length, p = m.filter(x => x === 'p').length;
+  if (c === m.length) return 'درسته!';
+  const out = [];
+  if (c) out.push(fa(c) + ' درست');
+  if (p) out.push(fa(p) + ' جابجا');
+  return out.length ? out.join(' · ') : 'هیچی';
+}
+
 function clean(d){
-  if (!d || typeof d !== 'object') return null;
-  if (d.v !== 1) d = d.data || d.state || (d.presence && d.presence.state);
-  if (!d || d.v !== 1) return null;
-  const len = Math.min(8, Math.max(3, parseInt(d.len, 10) || 6));
+  if (!d || typeof d !== 'object' || d.v !== 2) return null;
   const arr = x => Array.isArray(x) ? x : [];
+  const len = Math.min(8, Math.max(3, parseInt(d.len, 10) || 4));
   return {
-    v: 1, id: String(d.id || '').slice(0, 40), len,
+    v: 2, id: String(d.id || '').slice(0, 40), len,
+    players: arr(d.players).slice(0, 16).map(p => ({ n: String(p && p.n || '').slice(0, 24), s: Number(p && p.s) || 0, lv: LEVELS.includes(p && p.lv) ? p.lv : 4, done: !!(p && p.done) })),
+    cur: Number.isInteger(d.cur) ? d.cur : -1,
     rows: arr(d.rows).slice(0, MAX).map(r => ({
-      l: arr(r && r.l).slice(0, len).map(x => String(x).slice(0, 2)),
-      m: arr(r && r.m).slice(0, len).map(x => ['c','p','a'].includes(x) ? x : 'a')
+      l: arr(r && r.l).slice(0, len).map(x => String(x || '').slice(0, 2)),
+      m: arr(r && r.m).slice(0, len).map(x => ['c','p','a','e'].includes(x) ? x : 'e')
     })),
-    typing: Array.from(String(d.typing || '')).slice(0, len).join(''),
-    status: ['idle','play','won','lost'].includes(d.status) ? d.status : 'idle',
+    status: ['idle','ready','play','won','lost'].includes(d.status) ? d.status : 'idle',
+    reason: d.reason === 'time' ? 'time' : '',
     answer: d.answer ? String(d.answer).slice(0, 16) : null,
     hint: d.hint ? String(d.hint).slice(0, 80) : '',
-    mus: d.mus && typeof d.mus === 'object' ? {i: Math.max(-1, Math.min(TUNES.length - 1, parseInt(d.mus.i, 10))), k: Number(d.mus.k) || 0} : null,
+    timer: d.timer && typeof d.timer === 'object' ? { rem: Math.max(0, Number(d.timer.rem) || 0), run: !!d.timer.run } : { rem: 0, run: false },
+    last: d.last && typeof d.last === 'object' ? { who: String(d.last.who || '').slice(0, 24), pts: Number(d.last.pts) || 0, up: !!d.last.up } : null,
+    mus: d.mus && typeof d.mus === 'object' ? { i: Math.max(-1, Math.min(TUNES.length - 1, parseInt(d.mus.i, 10))), k: Number(d.mus.k) || 0 } : null,
     vol: Math.max(0, Math.min(1, Number(d.vol ?? .7))),
     t: Number(d.t) || 0
   };
 }
 
-/* ساختن جدول: هر دو نما از همین استفاده می‌کنند */
-function drawGrid(el, S, flipFrom){
+function drawGrid(el, S, flipFrom, notes){
   el.style.setProperty('--n', S.len);
   el.textContent = '';
   for (let r = 0; r < MAX; r++){
+    const wrap = document.createElement('div'); wrap.className = 'rw';
     const row = document.createElement('div'); row.className = 'row';
-    const done = S.rows[r], typingRow = !done && r === S.rows.length && S.status === 'play';
-    const tl = typingRow ? Array.from(S.typing) : [];
+    const done = S.rows[r];
     for (let i = 0; i < S.len; i++){
       const t = document.createElement('div'); t.className = 'tile';
-      if (done){ t.textContent = done.l[i] || ''; t.classList.add(done.m[i]);
-        if (flipFrom != null && r >= flipFrom){ t.classList.add('flip'); t.style.animationDelay = (i * 130) + 'ms'; } }
-      else if (tl[i]){ t.textContent = tl[i]; t.classList.add('t'); }
+      if (done){
+        t.textContent = done.l[i] || ''; t.classList.add(done.m[i] || 'e');
+        if (flipFrom != null && r >= flipFrom){ t.classList.add('flip'); t.style.animationDelay = (i * 120) + 'ms'; }
+      }
       row.appendChild(t);
     }
-    el.appendChild(row);
+    wrap.appendChild(row);
+    if (notes){
+      const n = document.createElement('div'); n.className = 'note';
+      n.textContent = done ? rowNote(done.m) : '';
+      wrap.appendChild(n);
+    }
+    el.appendChild(wrap);
   }
 }
 
@@ -139,7 +175,6 @@ function setConn(el, on, text){
   const d = document.createElement('span'); d.className = 'dot' + (on ? ' on' : '');
   el.append(d, text);
 }
-
 
 /* ---------- اتصال زنده از راه سرور عمومی پیام ---------- */
 const ROOM = 'hadskalameh-meisam-d4c5d123f01bdd9e';
