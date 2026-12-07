@@ -128,20 +128,26 @@ const BG = BG_DEFS.map(buildBg);
 let actx = null, noiseBuf = null, noiseLong = null, clapBuf = null;
 const CH = { bg: {m: null, t: 0, vol: .5}, fx: {m: null, t: 0, vol: .7} };
 function audioCtx(){
-  if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+  if (!actx){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    // نرخِ نمونه‌ی پایین‌تر و بافرِ بزرگ‌تر: بارِ پردازنده‌ی تلویزیون کمتر می‌شه و صدا بریده‌بریده نمی‌شه
+    try { actx = new AC({latencyHint: 'playback', sampleRate: 32000}); } catch(e){ try { actx = new AC(); } catch(e2){ return null; } }
+  }
   if (actx.state !== 'running') { try { actx.resume(); } catch(e){} }
   return actx;
 }
 /* خروجی اصلی: فشرده‌ساز + کمی طنینِ سالن */
+const WETG = .15;
 function outBus(c){
   if (c._out) return c._out;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .2; comp.connect(c.destination);
   const dry = c.createGain(); dry.connect(comp);
   let wet = null;
   try {
-    const cv = c.createConvolver(), len = Math.floor(c.sampleRate * 1.7), ir = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++){ const a = ir.getChannelData(ch); for (let i = 0; i < len; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
-    cv.buffer = ir; wet = c.createGain(); wet.gain.value = .2; wet.connect(cv); cv.connect(comp);
+    // طنینِ کوتاه و تک‌کاناله: تقریباً همون حس، با کمتر از نصفِ بار
+    const cv = c.createConvolver(), len = Math.floor(c.sampleRate * 1), ir = c.createBuffer(1, len, c.sampleRate), a = ir.getChannelData(0);
+    for (let i = 0; i < len; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    cv.buffer = ir; wet = c.createGain(); wet.gain.value = WETG; wet.connect(cv); cv.connect(comp);
   } catch(e){ wet = null; }
   return c._out = {dry, wet};
 }
@@ -212,38 +218,61 @@ function voice(c, out, v, m, t, d, last){
   }
   oscs.forEach(o => o.stop(t + len + tail));
 }
-function schedule(c, bus, tune, t0){
-  let end = 0;
-  tune.v.forEach(v => {
+/* فهرستِ نت‌های یک قطعه به ترتیبِ زمان؛ یک بار ساخته و نگه داشته می‌شه */
+const TUNE_EV = new WeakMap();
+function tuneEvents(tune){
+  let E = TUNE_EV.get(tune); if (E) return E;
+  const ev = []; let len = 0;
+  tune.v.forEach((v, vi) => {
     const beat = 60 / tune.bpm, notes = v.s.trim().split(/\s+/).map(x => x.split(':').map(Number));
-    let out = bus;
-    if (v.lp){ out = c.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = v.lp; out.connect(bus); }
-    let t = t0;
+    let t = 0;
     for (let r = 0; r < (v.r || 1); r++) notes.forEach(([m, b], idx) => {
       const d = b * beat;
-      if (m > 0) voice(c, out, v, m, t, d, idx === notes.length - 1);
+      if (m > 0) ev.push({vi, m, t, d, last: idx === notes.length - 1});
       t += d;
     });
-    end = Math.max(end, t - t0);
+    len = Math.max(len, t);
   });
-  return end;
+  ev.sort((a, b) => a.t - b.t);
+  E = {ev, len}; TUNE_EV.set(tune, E); return E;
 }
+/* صافیِ هر صدا (اگه داشته باشه) فقط یک بار ساخته می‌شه */
+function voiceOuts(c, bus, tune){
+  return tune.v.map(v => { if (!v.lp) return bus; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = v.lp; f.connect(bus); return f; });
+}
+function schedule(c, bus, tune, t0){
+  const E = tuneEvents(tune), outs = voiceOuts(c, bus, tune);
+  E.ev.forEach(e => voice(c, outs[e.vi], tune.v[e.vi], e.m, t0 + e.t, e.d, e.last));
+  return E.len;
+}
+/* پخش: نت‌ها تکه‌تکه و فقط کمی جلوتر از زمانِ پخش ساخته می‌شن،
+   تا دستگاه‌های ضعیف (مثل تلویزیون) زیرِ بارِ صدها نتِ منتظر نرن */
+const AHEAD = 2, PUMP_MS = 400;
 function playOn(name, tune, loop, onEnd){
   const c = audioCtx(); if (!c || !tune) return;
   const ch = CH[name]; stopCh(name);
   const o = outBus(c);
   ch.m = c.createGain(); ch.m.gain.value = name === 'bg' && ducked ? ch.vol * .35 : ch.vol; ch.m.connect(o.dry); if (o.wet) ch.m.connect(o.wet);
-  const bus = ch.m;
+  const bus = ch.m, E = tuneEvents(tune), outs = voiceOuts(c, bus, tune), again = !!loop && E.len > .05 && E.ev.length > 0;
   if (name === 'fx') duck(true);
-  const run = t0 => {
-    const len = schedule(c, bus, tune, t0);
+  let t0 = c.currentTime + .06, i = 0;
+  const pump = () => {
+    if (ch.m !== bus) return;
+    const now = c.currentTime, lim = now + AHEAD;
+    for (;;){
+      if (i >= E.ev.length){ if (!again) break; i = 0; t0 += E.len; }
+      const e = E.ev[i], t = t0 + e.t;
+      if (t > lim) break;
+      if (t > now - .03) voice(c, outs[e.vi], tune.v[e.vi], e.m, t, e.d, e.last);
+      i++;
+    }
+    if (again || i < E.ev.length){ ch.t = setTimeout(pump, PUMP_MS); return; }
     ch.t = setTimeout(() => {
       if (ch.m !== bus) return;
-      if (loop) run(t0 + len);
-      else { ch.m = null; setTimeout(() => { try { bus.disconnect(); } catch(e){} }, 1200); if (name === 'fx') duck(false); if (onEnd) onEnd(); }
-    }, Math.max(50, (t0 + len - c.currentTime - .25) * 1000));
+      ch.m = null; setTimeout(() => { try { bus.disconnect(); } catch(e){} }, 1200); if (name === 'fx') duck(false); if (onEnd) onEnd();
+    }, Math.max(50, (t0 + E.len - c.currentTime - .25) * 1000));
   };
-  run(c.currentTime + .06);
+  pump();
 }
 function sting(c, p, n){
   const score = (c + p * .5) / Math.max(1, n);
