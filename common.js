@@ -12,31 +12,34 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
 
 /* ---------- صدا: موزیک و افکت به سبک مسابقه‌های تلویزیونی ---------- */
-/* هر نت: «میدی:ضرب» ؛ ۰ یعنی سکوت. انواع صدا: موج‌های ساده، pad (دو اره‌ای کوک‌شده)، click (های‌هت/تیک)، snare */
+/* هر نت: «میدی:ضرب» ؛ ۰ یعنی سکوت. صداها: موج‌های ساده، pad، str (زهی)، pluck (ضربان)، bell (زنگِ شیشه‌ای)، brass، click، snare، cym، crash، clap (تشویق) */
 const FX = [
   {n:'شروع دور', bpm:120, v:[
-    {w:'sawtooth', g:.10, lp:2400, sl:12, s:'48:2'},
-    {w:'snare', g:.35, st:.5, s:'0:1.5 60:.25 60:.25'},
+    {w:'sawtooth', g:.09, lp:2400, sl:12, s:'48:2'},
+    {w:'snare', g:.3, st:.5, s:'0:1.5 60:.25 60:.25'},
     {w:'sine', g:.5, sl:-24, st:.5, s:'0:2 40:1'},
-    {w:'pad', g:.07, lp:1800, s:'0:2 60:2'}, {w:'pad', g:.07, lp:1800, s:'0:2 67:2'}]},
+    {w:'crash', g:.16, s:'0:2 90:2'},
+    {w:'str', g:.04, lp:1800, att:.05, s:'0:2 60:2'}, {w:'str', g:.04, lp:1800, att:.05, s:'0:2 67:2'}]},
   {n:'باخت', bpm:76, v:[
-    {w:'sawtooth', g:.13, lp:1100, s:'55:1 54:1 53:1 52:3', vib:1},
+    {w:'brass', g:.08, lp:1100, s:'55:1 54:1 53:1 52:3', vib:1},
     {w:'sine', g:.45, sl:-12, st:.6, s:'0:3 28:3'}]},
   {n:'برد', bpm:132, v:[
-    {w:'sawtooth', g:.08, lp:2600, st:.7, s:'60:.33 64:.33 67:.34 72:1 0:.25 72:.25 76:2.5'},
-    {w:'pad', g:.06, lp:2200, att:.05, s:'0:1 64:3.5'}, {w:'pad', g:.06, lp:2200, att:.05, s:'0:1 67:3.5'}, {w:'pad', g:.05, lp:2200, att:.05, s:'0:1 72:3.5'},
+    {w:'brass', g:.06, lp:2600, st:.8, s:'60:.33 64:.33 67:.34 72:1 0:.25 72:.25 76:2.5'},
+    {w:'str', g:.035, lp:2200, att:.05, s:'0:1 64:3.5'}, {w:'str', g:.035, lp:2200, att:.05, s:'0:1 67:3.5'}, {w:'str', g:.03, lp:2200, att:.05, s:'0:1 72:3.5'},
     {w:'sine', g:.5, sl:-24, st:.4, s:'0:1 40:.5 0:.5 40:.5 0:1'},
-    {w:'snare', g:.3, st:.6, s:'0:1 70:1 0:.5 70:.25 70:.25'}]},
+    {w:'snare', g:.25, st:.6, s:'0:1 70:1 0:.5 70:.25 70:.25'},
+    {w:'crash', g:.14, s:'0:2 90:2.5'}]},
   {n:'جواب درست', bpm:120, v:[
-    {w:'sine', g:.18, st:1, s:'84:.4 91:1.6'}, {w:'triangle', g:.08, st:1, s:'0:.4 96:1.6'}]},
+    {w:'bell', g:.16, s:'84:.4 91:1.6'}, {w:'triangle', g:.07, st:1, s:'0:.4 96:1.6'}]},
   {n:'جواب غلط', bpm:120, v:[
     {w:'square', g:.06, lp:900, st:.95, s:'38:.6 0:.15 37:1.4'}, {w:'square', g:.05, lp:900, st:.95, s:'45:.6 0:.15 44:1.4'}]},
-  {n:'تعلیق', bpm:120, v:[
+  {n:'تعلیق (طبل)', bpm:120, v:[
     {w:'snare', g:.18, st:.6, s:'70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 0:.5 70:1'},
     {w:'sine', g:.55, sl:-24, st:.6, s:'0:3.5 38:1'},
-    {w:'pad', g:.06, lp:1500, att:1.5, s:'45:3 0:1.5'}, {w:'pad', g:.06, lp:1500, att:1.5, s:'51:3 0:1.5'}]},
+    {w:'crash', g:.14, s:'0:3.5 90:2'},
+    {w:'str', g:.035, lp:1500, att:1.5, s:'45:3 0:1.5'}, {w:'str', g:.035, lp:1500, att:1.5, s:'51:3 0:1.5'}]},
   {n:'ضربه‌ی دراماتیک', bpm:80, v:[
-    {w:'sawtooth', g:.12, lp:900, st:.8, s:'45:.5 0:.25 48:.5 0:.25 44:3'},
+    {w:'brass', g:.07, lp:900, st:.8, s:'45:.5 0:.25 48:.5 0:.25 44:3'},
     {w:'sine', g:.55, sl:-18, st:.5, s:'33:.5 0:.25 36:.5 0:.25 32:2'},
     {w:'snare', g:.25, st:.4, s:'70:.5 0:.25 70:.5 0:.25 70:1'}]},
   {n:'تیک‌تاک ۱۰ ثانیه', bpm:60, v:[
@@ -47,67 +50,100 @@ const FX = [
   {n:'هیجان', bpm:140, v:[
     {w:'sawtooth', g:.08, lp:2000, sl:24, s:'36:4'},
     {w:'snare', g:.2, st:.5, s:'70:.5 70:.5 70:.5 70:.5 70:.25 70:.25 70:.25 70:.25 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125 70:.125'},
-    {w:'sine', g:.55, sl:-24, st:.5, s:'0:4 36:1'}]}
+    {w:'sine', g:.55, sl:-24, st:.5, s:'0:4 36:1'}]},
+  {n:'تشویق تماشاگرا', bpm:60, v:[{w:'clap', g:.9, s:'60:4.2'}]},
+  {n:'شمارش ۳، ۲، ۱', bpm:60, v:[
+    {w:'sine', g:.2, st:.16, s:'81:1 81:1 81:1 93:1'}, {w:'triangle', g:.08, st:.16, s:'69:1 69:1 69:1 81:1'},
+    {w:'sine', g:.5, sl:-26, st:.5, s:'0:3 45:1'}, {w:'cym', g:.1, s:'0:2 90:1.3'}]},
+  {n:'تا-دا!', bpm:120, v:[
+    {w:'brass', g:.06, lp:2400, st:.9, s:'55:.25 60:2.5'}, {w:'brass', g:.055, lp:2400, st:.9, s:'59:.25 64:2.5'}, {w:'brass', g:.05, lp:2400, st:.9, s:'62:.25 67:2.5'},
+    {w:'sine', g:.5, sl:-24, st:.5, s:'0:.25 40:1'}, {w:'crash', g:.16, s:'0:.25 90:2.5'}]},
+  {n:'اوه نه!', bpm:96, v:[
+    {w:'brass', g:.08, lp:1100, st:.95, vib:1, s:'58:.8 57:.8 56:.8 55:2.4'},
+    {w:'brass', g:.05, lp:900, st:.95, s:'46:.8 45:.8 44:.8 43:2.4'}]},
+  {n:'طبل و سنج', bpm:150, v:[
+    {w:'sine', g:.45, sl:-12, st:.6, s:'52:.5 47:.5 0:2'},
+    {w:'snare', g:.28, st:.5, s:'70:.5 70:.5 0:2'},
+    {w:'crash', g:.2, s:'0:1.15 90:2.4'}]}
 ];
 
-/* موزیک‌های پس‌زمینه: هر میزان ۱۶ قدم؛ x صدا، . سکوت */
+/* موزیک‌های پس‌زمینه: هر میزان ۱۶ قدم؛ x صدا، . سکوت. sub بیس، pulse ضربان، ping زنگ، pad زهی */
 const CHORD = {m: [0,3,7], M: [0,4,7], m7: [0,3,7,10], sus: [0,5,7], '7': [0,4,7,10]};
 const BG_DEFS = [
-  {n:'تعلیق استودیو', bpm:100, prog:[[45,'m'],[41,'M'],[38,'m'],[40,'M']], bass:'x.x.x.x.x.x.x.x.', bassLp:500,
-    arp:'0.2.1.2.0.2.1.2.', arpW:'sine', arpG:.05, arpOct:24, kick:'x.......x.......', snare:'................', hat:'..x...x...x...x.', pad:1},
-  {n:'تیک‌تاک ساعت', bpm:120, prog:[[45,'m'],[45,'m'],[46,'M'],[40,'7']], bass:'x...............', bassLp:300,
-    arp:'', kick:'x.......x.......', snare:'', hat:'', tick:'x...x...x...x...', pad:1},
-  {n:'دور سرعت', bpm:140, prog:[[38,'m'],[34,'M'],[36,'M'],[33,'M']], bass:'xxoxxxoxxxoxxxox', bassLp:800,
-    arp:'0120012001200120', arpW:'square', arpG:.025, arpOct:36, kick:'x...x...x...x...', snare:'....x.......x...', hat:'xxxxxxxxxxxxxxxx', pad:0},
-  {n:'صندلی داغ', bpm:88, prog:[[40,'m'],[40,'m'],[36,'M'],[35,'7']], bass:'x.....x.........', bassLp:350,
-    arp:'', kick:'x.x.......x.x...', snare:'', hat:'..............x.', pad:1},
-  {n:'نور و صحنه', bpm:118, prog:[[41,'m'],[37,'M'],[44,'M'],[39,'M']], bass:'x.xxx.xxx.xxx.xx', bassLp:900,
-    arp:'0.1.2.1.0.1.2.1.', arpW:'sawtooth', arpG:.03, arpOct:24, kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.', pad:1},
-  {n:'فکر کن!', bpm:96, prog:[[43,'m7'],[48,'m7'],[46,'M'],[45,'sus']], bass:'x...x...x...x...', bassLp:450,
-    arp:'0123012301230123', arpW:'triangle', arpG:.045, arpOct:24, kick:'x.......x.......', snare:'', hat:'', tick:'..x...x...x...x.', pad:0},
-  {n:'لحظه‌ی حساس', bpm:64, prog:[[38,'m'],[38,'sus'],[34,'M'],[33,'7']], bass:'x...............', bassLp:250,
-    arp:'', kick:'x..x............', snare:'', hat:'', pad:1},
-  {n:'فینال', bpm:150, prog:[[45,'m'],[41,'M'],[43,'M'],[40,'M']], bass:'x.xox.xox.xox.xo', bassLp:900,
-    arp:'0.1.2.0.1.2.0.1.', arpW:'sawtooth', arpG:.03, arpOct:24, kick:'x...x...x...x...', snare:'....x.......x.xx', hat:'x.x.x.x.x.x.x.x.', pad:1},
-  {n:'خبر فوری', bpm:110, prog:[[38,'m'],[38,'m'],[41,'M'],[40,'M']], bass:'x..x..x...x..x..', bassLp:600,
-    arp:'0..1..2...0..1..', arpW:'square', arpG:.035, arpOct:24, kick:'x..x..x...x.....', snare:'....x.......x...', hat:'..x...x...x...x.', pad:1},
-  {n:'ضرب‌آهنگ مسابقه', bpm:126, prog:[[45,'m7'],[43,'M'],[41,'M'],[40,'m']], bass:'..x...x...x...x.', bassLp:700,
-    arp:'0.2.1...0.2.1...', arpW:'square', arpG:.03, arpOct:24, kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.', pad:1}
+  {n:'تعلیق استودیو', bpm:96, prog:[[38,'m'],[38,'m'],[34,'M'],[36,'M']], sub:'x.......x.......', pulse:'x.x.x.x.x.x.x.x.', pulseG:.06, pulseLp:700,
+    ping:'....0.......2...', pingG:.045, kick:'x...............', hat:'......x.......x.', pad:.035},
+  {n:'صندلی داغ', bpm:60, prog:[[36,'m'],[36,'m'],[32,'M'],[31,'7']], sub:'x...............', subHold:12, kick:'x..x............',
+    ping:'........0.......', pingG:.035, pad:.04, padLp:900, swell:1},
+  {n:'فکر کن!', bpm:104, prog:[[45,'m7'],[41,'M'],[43,'M'],[40,'m']], sub:'x.......x.......', pulse:'x..o..x.x..o..u.', pulseG:.08, pulseLp:900,
+    tick:'....x.......x...', kick:'x...............', pad:.035},
+  {n:'دور سرعت', bpm:132, prog:[[40,'m'],[40,'m'],[36,'M'],[38,'M']], sub:'x.x.x.x.x.x.x.x.', subHold:1.6, pulse:'xxoxxxoxxxoxxxux', pulseG:.05, pulseLp:1200,
+    kick:'x...x...x...x...', hat:'..x...x...x...x.', snare:'....x.......x...', snareG:.07, pad:.03},
+  {n:'راز و معما', bpm:72, prog:[[38,'m'],[39,'M'],[38,'m'],[36,'m']], sub:'x...............', subHold:10,
+    ping:'0.....1.....2...', pingG:.05, pingOct:24, pad:.04, padLp:800, padAtt:1.2},
+  {n:'تیک‌تاک ساعت', bpm:120, prog:[[45,'m'],[45,'m'],[46,'M'],[40,'7']], sub:'x...............', subHold:8,
+    tick:'x...x...x...x...', kick:'x.......x.......', pad:.035},
+  {n:'فینال', bpm:140, prog:[[38,'m'],[34,'M'],[41,'M'],[36,'M']], sub:'x.x.x.x.x.x.x.x.', subHold:1.6, pulse:'xxuxxxuxxxuxxxux', pulseG:.05, pulseLp:1300,
+    kick:'x...x...x...x...', snare:'....x.......x.xx', snareG:.09, hat:'x.x.x.x.x.x.x.x.', brass:'x.......x.......', brassG:.035, pad:.035, swell:1},
+  {n:'تیتراژ برنامه', bpm:118, prog:[[41,'M'],[38,'m'],[34,'M'],[36,'M']], sub:'x..x..x...x..x..', subHold:2, brass:'x..x..x.....x.x.', brassG:.04,
+    kick:'x...x...x...x...', snare:'....x.......x...', snareG:.08, hat:'..x...x...x...x.', pad:.025},
+  {n:'لحظه‌ی حساس', bpm:54, prog:[[45,'m'],[45,'sus'],[45,'m'],[44,'M']], sub:'x...............', subHold:14, kick:'x..x............',
+    pad:.03, padLp:700, padAtt:1.5, swell:1},
+  {n:'جشن و جایزه', bpm:100, prog:[[36,'M'],[43,'M'],[45,'m'],[41,'M']], sub:'x.......x.......', pulse:'x.o.u.o.x.o.u.o.', pulseG:.05, pulseLp:1400,
+    ping:'0...1...2...1...', pingG:.04, kick:'x.......x.......', hat:'....x.......x...', pad:.035, padLp:1500}
 ];
 function buildBg(d){
-  const B = [], A = [], K = [], S = [], H = [], T = [], P = [[], [], []];
-  const step = (pat, i) => pat && pat[i] && pat[i] !== '.';
+  const S = [], PU = [], PI = [], K = [], SN = [], H = [], T = [], BR = [[], [], []], P = [[], [], []];
+  const on = (pat, i) => !!pat && pat[i] && pat[i] !== '.';
   d.prog.forEach(([root, q]) => {
     const tones = CHORD[q];
     for (let i = 0; i < 16; i++){
-      const b = d.bass[i];
-      B.push((b === 'x' ? root - 12 : b === 'o' ? root : 0) + ':.25');
-      const a = d.arp ? d.arp[i] : '.';
-      A.push((a && a !== '.' ? root + d.arpOct + tones[(+a) % tones.length] : 0) + ':.25');
-      K.push((step(d.kick, i) ? 36 : 0) + ':.25');
-      S.push((step(d.snare, i) ? 70 : 0) + ':.25');
-      H.push((step(d.hat, i) ? 102 : 0) + ':.25');
-      T.push((step(d.tick, i) ? (i % 8 ? 88 : 96) : 0) + ':.25');
+      S.push((on(d.sub, i) ? root + (d.sub[i] === 'o' ? 12 : 0) : 0) + ':.25');
+      const pu = d.pulse ? d.pulse[i] : '.';
+      PU.push((pu && pu !== '.' ? root + 12 + (pu === 'o' ? 7 : pu === 'u' ? 12 : 0) : 0) + ':.25');
+      const pg = d.ping ? d.ping[i] : '.';
+      PI.push((pg && pg !== '.' ? root + (d.pingOct || 36) + tones[(+pg) % tones.length] : 0) + ':.25');
+      K.push((on(d.kick, i) ? 36 : 0) + ':.25');
+      SN.push((on(d.snare, i) ? 70 : 0) + ':.25');
+      H.push((on(d.hat, i) ? 104 : 0) + ':.25');
+      T.push((on(d.tick, i) ? (i % 8 ? 88 : 96) : 0) + ':.25');
+      for (let k = 0; k < 3; k++) BR[k].push((on(d.brass, i) ? root + 24 + tones[k % tones.length] : 0) + ':.25');
     }
-    for (let k = 0; k < 3; k++) P[k].push((root + 12 + tones[k % tones.length]) + ':4');
+    for (let k = 0; k < 3; k++) P[k].push((root + 24 + tones[k % tones.length]) + ':4');
   });
-  const v = [{w: 'sawtooth', g: .14, lp: d.bassLp, st: .8, s: B.join(' ')}];
-  if (d.arp) v.push({w: d.arpW, g: d.arpG, st: .7, lp: d.arpW === 'sawtooth' || d.arpW === 'square' ? 2400 : 0, s: A.join(' ')});
-  v.push({w: 'sine', g: .45, sl: -24, st: .5, s: K.join(' ')});
-  if (d.snare) v.push({w: 'snare', g: .16, st: .5, s: S.join(' ')});
-  if (d.hat) v.push({w: 'click', g: .1, s: H.join(' ')});
-  if (d.tick) v.push({w: 'click', g: .3, s: T.join(' ')});
-  if (d.pad) P.forEach(p => v.push({w: 'pad', g: .035, lp: 1300, att: .6, st: 1, s: p.join(' ')}));
+  const v = [];
+  if (d.sub) v.push({w: 'triangle', g: .2, att: .015, st: .9, hold: d.subHold || 5, lp: 420, s: S.join(' ')});
+  if (d.pulse) v.push({w: 'pluck', g: d.pulseG || .06, lp: d.pulseLp || 800, st: .95, s: PU.join(' ')});
+  if (d.ping) v.push({w: 'bell', g: d.pingG || .045, s: PI.join(' ')});
+  if (d.kick) v.push({w: 'sine', g: .5, sl: -26, st: .6, hold: 1.6, s: K.join(' ')});
+  if (d.snare) v.push({w: 'snare', g: d.snareG || .1, st: .5, s: SN.join(' ')});
+  if (d.hat) v.push({w: 'click', g: .06, s: H.join(' ')});
+  if (d.tick) v.push({w: 'click', g: .26, s: T.join(' ')});
+  if (d.brass) BR.forEach(b => v.push({w: 'brass', g: d.brassG || .04, lp: 1900, st: .85, hold: 1.5, s: b.join(' ')}));
+  if (d.pad) P.forEach(p => v.push({w: 'str', g: d.pad, lp: d.padLp || 1200, att: d.padAtt || .7, rel: .5, st: 1, s: p.join(' ')}));
+  if (d.swell) v.push({w: 'cym', g: .08, s: '0:' + (d.prog.length * 4 - 2) + ' 90:1.3'});
   return {n: d.n, bpm: d.bpm, v};
 }
 const BG = BG_DEFS.map(buildBg);
 
-let actx = null, noiseBuf = null, noiseLong = null;
+let actx = null, noiseBuf = null, noiseLong = null, clapBuf = null;
 const CH = { bg: {m: null, t: 0, vol: .5}, fx: {m: null, t: 0, vol: .7} };
 function audioCtx(){
   if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
   if (actx.state !== 'running') { try { actx.resume(); } catch(e){} }
   return actx;
+}
+/* خروجی اصلی: فشرده‌ساز + کمی طنینِ سالن */
+function outBus(c){
+  if (c._out) return c._out;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .2; comp.connect(c.destination);
+  const dry = c.createGain(); dry.connect(comp);
+  let wet = null;
+  try {
+    const cv = c.createConvolver(), len = Math.floor(c.sampleRate * 1.7), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++){ const a = ir.getChannelData(ch); for (let i = 0; i < len; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    cv.buffer = ir; wet = c.createGain(); wet.gain.value = .2; wet.connect(cv); cv.connect(comp);
+  } catch(e){ wet = null; }
+  return c._out = {dry, wet};
 }
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
 let ducked = false;
@@ -123,6 +159,59 @@ function noise(c, long){
   if (!noiseBuf){ noiseBuf = c.createBuffer(1, c.sampleRate * .04, c.sampleRate); const a = noiseBuf.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = (Math.random() * 2 - 1) * (1 - k / a.length); }
   return noiseBuf;
 }
+/* تشویق: صدها دست‌زدنِ کوتاه که کم‌کم آروم می‌شن */
+function applause(c){
+  if (clapBuf) return clapBuf;
+  const sr = c.sampleRate, len = Math.floor(sr * 4.2), b = c.createBuffer(1, len, sr), a = b.getChannelData(0);
+  for (let k = 0; k < 1300; k++){
+    const t = Math.pow(Math.random(), 1.5) * 3.9, s0 = Math.floor(t * sr), dur = Math.floor(sr * (.006 + Math.random() * .012));
+    const amp = (.25 + Math.random() * .75) * Math.min(1, t / .15) * Math.pow(1 - t / 4.2, .9) * .5;
+    for (let i = 0; i < dur && s0 + i < len; i++) a[s0 + i] += (Math.random() * 2 - 1) * amp * (1 - i / dur);
+  }
+  return clapBuf = b;
+}
+function voice(c, out, v, m, t, d, last){
+  const w = v.w, f = mf(m), g = c.createGain(); g.connect(out);
+  let len = Math.max(.03, d * (v.hold || 1) * (v.st || .9));
+  if (w === 'clap'){
+    const n = c.createBufferSource(), bp = c.createBiquadFilter(); n.buffer = applause(c); bp.type = 'bandpass'; bp.frequency.value = 2100; bp.Q.value = .6;
+    g.gain.value = v.g; n.connect(bp); bp.connect(g); n.start(t); return;
+  }
+  if (w === 'click' || w === 'snare' || w === 'cym' || w === 'crash'){
+    const n = c.createBufferSource(), fl = c.createBiquadFilter(); n.buffer = noise(c, w !== 'click'); if (w === 'cym' || w === 'crash') n.loop = true;
+    if (w === 'snare'){ fl.type = 'highpass'; fl.frequency.value = 1200; }
+    else if (w === 'cym'){ fl.type = 'highpass'; fl.frequency.value = 6000; }
+    else if (w === 'crash'){ fl.type = 'highpass'; fl.frequency.value = 3500; }
+    else { fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 8; }
+    g.gain.setValueAtTime(.0001, t);
+    if (w === 'cym'){ g.gain.exponentialRampToValueAtTime(v.g, t + len * .8); len *= 1.5; g.gain.exponentialRampToValueAtTime(.0001, t + len); }
+    else { g.gain.linearRampToValueAtTime(v.g, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + len); }
+    n.connect(fl); fl.connect(g); n.start(t); n.stop(t + len + .03); return;
+  }
+  const mk = (type, freq, det, gain) => {
+    const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); if (det) o.detune.value = det;
+    if (v.sl) o.frequency.exponentialRampToValueAtTime(mf(m + v.sl) * freq / f, t + len);
+    if (v.vib && last){ const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = freq * .025; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len + .1); }
+    if (gain != null){ const og = c.createGain(); og.gain.value = gain; o.connect(og); og.connect(g); } else o.connect(g);
+    o.start(t); return o;
+  };
+  let oscs, tail = .03;
+  if (w === 'bell'){
+    len = Math.max(1.3, len); oscs = [mk('sine', f), mk('sine', f * 2.01, 0, .35), mk('sine', f * 4.02, 0, .1)];
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  } else if (w === 'pluck'){
+    oscs = [mk('triangle', f), mk('sawtooth', f, 6, .45)];
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  } else {
+    oscs = w === 'pad' ? [mk('sawtooth', f, -9), mk('sawtooth', f, 9)]
+      : w === 'str' ? [mk('sawtooth', f, -13), mk('sawtooth', f, 0), mk('sawtooth', f, 13)]
+      : w === 'brass' ? [mk('sawtooth', f, -6), mk('sawtooth', f, 6), mk('square', f, 0, .25)] : [mk(w, f)];
+    const att = Math.min(v.att || (w === 'str' ? .6 : w === 'brass' ? .035 : .01), len * .6), rel = v.rel || 0;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + att);
+    g.gain.setValueAtTime(v.g, t + Math.max(att + .01, len - .05)); g.gain.linearRampToValueAtTime(0, t + len + rel); tail = rel + .03;
+  }
+  oscs.forEach(o => o.stop(t + len + tail));
+}
 function schedule(c, bus, tune, t0){
   let end = 0;
   tune.v.forEach(v => {
@@ -132,27 +221,7 @@ function schedule(c, bus, tune, t0){
     let t = t0;
     for (let r = 0; r < (v.r || 1); r++) notes.forEach(([m, b], idx) => {
       const d = b * beat;
-      if (m > 0){
-        const len = Math.max(.03, d * (v.st || .9)), g = c.createGain(), att = Math.min(v.att || .01, len * .6);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.g, t + att);
-        if (v.w === 'snare' || v.w === 'click'){ g.gain.exponentialRampToValueAtTime(.001, t + len); }
-        else { g.gain.setValueAtTime(v.g, t + Math.max(att + .01, len - .05)); g.gain.linearRampToValueAtTime(0, t + len); }
-        g.connect(out);
-        if (v.w === 'click' || v.w === 'snare'){
-          const n = c.createBufferSource(), f = c.createBiquadFilter();
-          n.buffer = noise(c, v.w === 'snare');
-          if (v.w === 'snare'){ f.type = 'highpass'; f.frequency.value = 1200; } else { f.type = 'bandpass'; f.frequency.value = mf(m); f.Q.value = 8; }
-          n.connect(f); f.connect(g); n.start(t); n.stop(t + len + .02);
-        } else {
-          const oscs = v.w === 'pad' ? [-9, 9] : [0];
-          oscs.forEach(det => {
-            const o = c.createOscillator(); o.type = v.w === 'pad' ? 'sawtooth' : v.w; o.detune.value = det; o.frequency.setValueAtTime(mf(m), t);
-            if (v.sl) o.frequency.exponentialRampToValueAtTime(mf(m + v.sl), t + len);
-            if (v.vib && idx === notes.length - 1){ const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = mf(m) * .03; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len); }
-            o.connect(g); o.start(t); o.stop(t + len + .02);
-          });
-        }
-      }
+      if (m > 0) voice(c, out, v, m, t, d, idx === notes.length - 1);
       t += d;
     });
     end = Math.max(end, t - t0);
@@ -162,7 +231,8 @@ function schedule(c, bus, tune, t0){
 function playOn(name, tune, loop, onEnd){
   const c = audioCtx(); if (!c || !tune) return;
   const ch = CH[name]; stopCh(name);
-  ch.m = c.createGain(); ch.m.gain.value = name === 'bg' && ducked ? ch.vol * .35 : ch.vol; ch.m.connect(c.destination);
+  const o = outBus(c);
+  ch.m = c.createGain(); ch.m.gain.value = name === 'bg' && ducked ? ch.vol * .35 : ch.vol; ch.m.connect(o.dry); if (o.wet) ch.m.connect(o.wet);
   const bus = ch.m;
   if (name === 'fx') duck(true);
   const run = t0 => {
@@ -170,7 +240,7 @@ function playOn(name, tune, loop, onEnd){
     ch.t = setTimeout(() => {
       if (ch.m !== bus) return;
       if (loop) run(t0 + len);
-      else { ch.m = null; setTimeout(() => { try { bus.disconnect(); } catch(e){} }, 400); if (name === 'fx') duck(false); if (onEnd) onEnd(); }
+      else { ch.m = null; setTimeout(() => { try { bus.disconnect(); } catch(e){} }, 1200); if (name === 'fx') duck(false); if (onEnd) onEnd(); }
     }, Math.max(50, (t0 + len - c.currentTime - .25) * 1000));
   };
   run(c.currentTime + .06);
@@ -180,8 +250,17 @@ function sting(c, p, n){
   let t;
   if (score === 0) t = {bpm: 120, v: [{w: 'square', g: .06, lp: 800, st: .95, s: '40:.35 0:.1 39:.8'}]};
   else if (score < .5) t = {bpm: 120, v: [{w: 'sine', g: .16, st: 1, s: '76:.25 79:.75'}]};
-  else t = {bpm: 120, v: [{w: 'sine', g: .16, st: 1, s: '79:.2 84:.2 88:.8'}, {w: 'triangle', g: .06, st: 1, s: '0:.4 91:.8'}]};
+  else t = {bpm: 120, v: [{w: 'bell', g: .14, s: '79:.2 84:.2 88:.8'}, {w: 'triangle', g: .05, st: 1, s: '0:.4 91:.8'}]};
   playOn('fx', t, false);
+}
+/* یه بوقِ کوتاه (ثانیه‌های آخر) بدون قطع‌کردنِ افکت‌ها */
+function blip(m, vol, len){
+  const c = actx; if (!c || c.state !== 'running') return;
+  try {
+    const o = outBus(c), g = c.createGain(), os = c.createOscillator(), t = c.currentTime + .01, L = len || .1;
+    os.type = 'sine'; os.frequency.value = mf(m); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + L);
+    os.connect(g); g.connect(o.dry); os.start(t); os.stop(t + L + .05);
+  } catch(e){}
 }
 
 
@@ -819,7 +898,7 @@ function lgClock(lv){
 const LG_CATS = [['all', 'همه'], ['think', 'معمای فکری'], ['match', 'چوب کبریت'], ['fruit', 'معادله‌ی تصویری'], ['tri', 'مثلث اعداد'], ['seq', 'دنباله‌ی عددی'], ['count', 'شمردن شکل'], ['clock', 'ساعت']];
 function logicGen(cat, lv, avoid){
   lv = Math.max(0, Math.min(2, +lv || 0));
-  if (cat === 'all' || !cat) cat = lgPick(['think', 'think', 'match', 'fruit', 'tri', 'seq', 'count', 'clock']);
+  if (cat === 'all' || !cat) cat = lgPick(['think', 'think', 'think', 'think', 'match', 'count', 'clock', 'fruit']);
   if (cat === 'think'){ let pool = LG_THINK.filter(p => p.lv === lv && p.id !== avoid); if (!pool.length) pool = LG_THINK.filter(p => p.id !== avoid); const p = JSON.parse(JSON.stringify(lgPick(pool))); p.cat = 'think'; return p; }
   if (cat === 'match') return lgMatch(lv);
   if (cat === 'fruit') return lgFruit(lv);
@@ -973,6 +1052,130 @@ function murAll(){
   if (n){ STORY_LV.push('قتل'); ESC_MAP[1].push(4); ESC_MAP[2].push(4); }
 })();
 
+/* ---------- نسخه‌ی ۱۱: سطح‌بندی، بانک‌های تازه، بازی‌های جدید ---------- */
+const LVN = ['آسون', 'متوسط', 'سخت'];
+const LVX = [1, 1.5, 2];
+const BKD = window.BANK && typeof window.BANK === 'object' ? window.BANK : {};
+const bkA = k => Array.isArray(BKD[k]) ? BKD[k] : [];
+const eachCat = (o, fn) => { if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(c => (Array.isArray(o[c]) ? o[c] : []).forEach(r => { if (Array.isArray(r)) fn(c, r); })); };
+/* سطح و دسته‌ی بانک‌های قدیمی */
+[[TFQ, '11110111212012002010'], [ODDQ, '000010100120112011'], [SEQS, '01011100200100111222'], [QUIZ, '000101121001000120020210110010'], [FEUD, '000010100100110101001120101021'], [EMOJIS, '01001000112112200101'], [NUMQ, '011121102202']].forEach(([arr, s]) => arr.forEach((x, i) => { x.lv = +s[i] || 0; }));
+(() => {
+  const E = 'زرافه هندوانه چتر مسواک پنگوئن کفش بادکنک ماهی یخچال پیتزا دوچرخه فیل بستنی کتاب گربه سیب موز تخم‌مرغ نان توپ ماشین خورشید برف باران چشم معلم تولد فوتبال تلویزیون موبایل مداد کلید شیر عسل قطار هواپیما'.split(' ');
+  const H = 'سایه آینه ستاره رنگین‌کمان دماسنج شطرنج سماور نردبان بادبادک استخر آرایشگاه فرودگاه کانگورو جغد ذرت قلب آتش ماه خلبان پنکه'.split(' ');
+  RIDDLES.forEach(r => { r.lv = E.includes(r.a) ? 0 : H.includes(r.a) ? 2 : 1; });
+  const QC = {a: 'علم', g: 'جغرافیا', n: 'حیوانات', h: 'هنر و سرگرمی', i: 'ایران', j: 'جورواجور', v: 'ورزش'};
+  QUIZ.forEach((q, i) => { q.c = QC['agnhiiajggnijvaagngghhaagaiann'[i]] || 'جورواجور'; });
+  const NC = {i: 'ایران', d: 'دنیا', b: 'بدن', j: 'جورواجور', f: 'فضا'};
+  NUMQ.forEach((q, i) => { q.c = NC['iididbjijfjj'[i]] || 'جورواجور'; q.x = ''; });
+  const EC = {'فیلم': 'فیلم و کارتون', 'فصل': 'جورواجور', 'کار روزمره': 'جورواجور'};
+  EMOJIS.forEach(q => { q.c = EC[q.c] || q.c || 'جورواجور'; });
+})();
+const PROVS = PROVERBS.map((t, i) => ({t, lv: +'11100121100102022100'[i] || 0}));
+/* کلمه‌ها: دسته‌های تازه (تک‌کلمه‌ای) و عبارت‌ها (فقط برای پانتومیم و بیست‌سؤالی) */
+const PHRASES = {}, WLV = {};
+(() => {
+  const add = (o, into) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(c => { const L = o[c]; if (!Array.isArray(L)) return; const seen = new Set(), all = [];
+    L.slice(0, 3).forEach((arr, lv) => (Array.isArray(arr) ? arr : []).forEach(w => { const k = norm(w); if (!k || seen.has(k)) return; seen.add(k); all.push(String(w)); WLV[k] = lv; }));
+    if (all.length) into[c] = all; }); };
+  add(BKD.words, WORDS); add(BKD.phr, PHRASES);
+})();
+const WORDSX = Object.assign({}, WORDS, PHRASES);
+const wordLv = w => { const k = norm(w); if (WLV[k] != null) return WLV[k]; const n = Array.from(k).length; return n <= 4 ? 0 : n <= 6 ? 1 : 2; };
+/* بقیه‌ی بانک‌ها */
+eachCat(BKD.num, (c, r) => NUMQ.push({q: String(r[0]), a: +r[1], u: r[2] || '', lv: r[3] | 0, c, x: r[4] || ''}));
+eachCat(BKD.emo, (c, r) => EMOJIS.push({e: String(r[0]).split(/\s+/).filter(Boolean), a: String(r[1]), c, lv: r[2] | 0}));
+eachCat(BKD.quiz, (c, r) => QUIZ.push({q: String(r[0]), o: r.slice(1, 5).map(String), lv: r[5] | 0, c}));
+const PICS = [];
+eachCat(BKD.pics, (c, r) => PICS.push({a: String(r[0]), u: String(r[1]), lv: r[2] | 0, c}));
+const picSrc = u => /^https:\/\//.test(u) ? u : 'https://' + (u.startsWith('thumb/') ? 'thumb' : 'upload') + '.wikimedia.org/wikipedia/commons/' + u;
+bkA('tf').forEach(r => TFQ.push({s: String(r[0]), a: r[1] ? 1 : 0, x: r[2] || '', lv: r[3] | 0}));
+bkA('odd').forEach(r => ODDQ.push({i: r.slice(0, 4).map(String), o: 3, w: r[4] || '', lv: r[5] | 0}));
+bkA('seq').forEach(r => SEQS.push({q: String(r[0]), i: r.slice(1, 5).map(String), lv: r[5] | 0}));
+bkA('prov').slice(0, 3).forEach((arr, lv) => (Array.isArray(arr) ? arr : []).forEach(t => PROVS.push({t: String(t), lv})));
+bkA('feud').forEach(r => { const a = []; for (let k = 2; k + 1 < r.length; k += 2) a.push([String(r[k]), +r[k + 1] || 0]); if (a.length >= 3) FEUD.push({q: String(r[0]), a, lv: r[1] | 0}); });
+
+/* بازیِ تازه و اسم و آیکونِ بازی‌ها */
+(() => { const k = MODES.findIndex(m => m.id === 'mem'); MODES.splice(k < 0 ? MODES.length : k + 1, 0, {id: 'pair', n: 'جفت‌یابی تصاویر', d: 'کارت‌ها پشت‌ورو؛ جای جفت‌ها رو یادت بمونه'}); })();
+(() => { const U = {num: ['حدس عدد', 'دونستنی‌های بامزه؛ نزدیک‌ترین عدد برنده‌ست'], img: ['تصویر کم‌کم واضح', 'عکس از تارِ تار، ۱۰ مرحله تا واضح'], math: ['حساب بامزه', 'حساب‌کتابِ ساده و خنده‌دار؛ هر کی زودتر']};
+  MODES.forEach(m => { if (U[m.id]){ m.n = U[m.id][0]; m.d = U[m.id][1]; } MODE_N[m.id] = m.n; }); })();
+const MODE_IC = {word: '🟩', hang: '🔡', scr: '🔀', rid: '🧩', mime: '🎭', num: '🔢', img: '🖼️', q20: '❓', emo: '😀', prov: '📜', tf: '✅', odd: '🧐', mur: '🔪', seq: '📊', abc: '🔠', mem: '👻', pair: '🃏', math: '➕', quiz: '🎓', logic: '🧠', story: '📖', tmime: '🤸', feud: '📋', tug: '💪', escape: '🔐'};
+const MODE_GRP = [['کلمه‌بازی', ['word', 'hang', 'scr', 'abc', 'prov', 'mime', 'q20']], ['معما و کارآگاهی', ['rid', 'story', 'mur', 'logic', 'odd', 'seq']], ['دونستنی', ['quiz', 'tf', 'num', 'math']], ['تصویر و حافظه', ['img', 'emo', 'pair', 'mem']], ['بازی‌های تیمی', ['tmime', 'feud', 'tug', 'escape']]];
+const AUTO_BG = {word: 0, hang: 0, scr: 3, rid: 2, mime: 3, num: 5, img: 0, q20: 4, emo: 2, prov: 2, tf: 1, odd: 2, mur: 4, seq: 2, abc: 3, mem: 5, pair: 2, math: 3, quiz: 1, logic: 4, story: 4, tmime: 3, feud: 0, tug: 3, escape: 4};
+const CD_MS = 3000;
+
+/* حرف و دسته: سه سطح */
+const ABC_LV = [
+  {l: 'ابپتسشکگمنرد', c: ['اسم پسر', 'اسم دختر', 'میوه', 'حیوون', 'شهر', 'کشور', 'غذا', 'رنگ', 'شغل', 'وسیله‌ی خونه']},
+  {l: 'جچخزفقلهآ', c: ['ورزش', 'گل یا گیاه', 'لباس', 'سبزی', 'نوشیدنی', 'عضو بدن', 'پرنده', 'ابزار', 'شخصیت کارتونی', 'چیزی که توی یخچاله', 'چیزی که توی کیفه', 'فیلم یا سریال', 'اسم فامیل']},
+  {l: 'حعصطغویژ', c: ['برند ماشین', 'خواننده', 'بازیگر', 'چیزی که گرده', 'چیزی که صدا می‌ده', 'چیزی که بو می‌ده', 'چیزی که توی جیب جا می‌شه', 'چیزی که قرمزه', 'یه بهونه برای دیر رسیدن', 'چیزی که ازش می‌ترسن', 'سوغاتی', 'چیزی که توی عروسی هست']}
+];
+function abcGen(lv, used){
+  lv = Math.max(0, Math.min(2, lv | 0)); const L = Array.from(ABC_LV[lv].l); let cats = []; for (let k = 0; k <= lv; k++) cats = cats.concat(ABC_LV[k].c);
+  let o = null; for (let k = 0; k < 60; k++){ o = {l: lgPick(L), cat: lgPick(cats)}; if (!used || !used.includes(o.l + '|' + o.cat)) break; }
+  return o;
+}
+/* حساب: عددهای کوچیک + سؤال‌های بامزه */
+function mathQ(lv){
+  const R = lgR;
+  if (!(lv > 0)){ const a = R(1, 9), b = R(1, 9); return Math.random() < .6 ? {e: a + ' + ' + b, a: a + b} : {e: Math.max(a, b) + ' − ' + Math.min(a, b), a: Math.abs(a - b)}; }
+  if (lv === 1){ const a = R(2, 9), b = R(2, 9), c = R(11, 30), d = R(2, 9); return [{e: a + ' × ' + b, a: a * b}, {e: c + ' + ' + d, a: c + d}, {e: c + ' − ' + d, a: c - d}][R(0, 2)]; }
+  const a = R(3, 9), b = R(3, 9), c = R(10, 40); return [{e: a + ' × ' + b + ' + ' + c, a: a * b + c}, {e: c + ' + ' + (c + a), a: 2 * c + a}, {e: (a * b) + ' ÷ ' + a, a: b}][R(0, 2)];
+}
+const FUNQ = [
+  v => { const a = lgR(1, 3 + v * 2), b = lgR(1, 3 + v * 2), A = lgPick(['مرغ', 'اردک', 'خروس']), B = lgPick(['گربه', 'گاو', 'اسب', 'سگ']); return {t: fa(a) + ' تا ' + A + ' و ' + fa(b) + ' تا ' + B + ' روی هم چند تا پا دارن؟', a: 2 * a + 4 * b}; },
+  v => { const a = lgR(1, 4 + v), b = lgR(1, 3 + v); return {t: fa(a) + ' تا دوچرخه و ' + fa(b) + ' تا ماشین روی هم چند تا چرخ دارن؟', a: 2 * a + 4 * b}; },
+  v => { const a = lgR(2, 4 + v * 2); return {t: 'هر عنکبوت ۸ تا پا داره. ' + fa(a) + ' تا عنکبوت چند لنگه جوراب لازم دارن؟', a: 8 * a}; },
+  v => { const a = lgR(2, 4 + v); return {t: 'هر پیتزا ۸ تا برش داره. ' + fa(a) + ' تا پیتزا چند تا برش می‌شه؟', a: 8 * a}; },
+  v => { const n = lgR(3, 4 + v * 2); return {t: fa(n) + ' نفر تو مهمونی‌ان و هر دو نفر یه بار با هم دست می‌دن. چند بار دست داده می‌شه؟', a: n * (n - 1) / 2}; },
+  v => { const a = lgR(4, 7 + v * 3), e = lgR(1, 3); return {t: 'مامان ' + fa(a) + ' تا کتلت سرخ کرد؛ بابا یواشکی ' + fa(e) + ' تاش رو خورد. چند تا مونده؟', a: a - e}; },
+  v => { const k = lgR(2, 3 + v), d = lgR(2, 4); return {t: 'هر مرغ روزی یه تخم می‌ذاره. ' + fa(k) + ' تا مرغ توی ' + fa(d) + ' روز چند تا تخم می‌ذارن؟', a: k * d}; },
+  v => { const a = lgR(2, 5 + v * 3); return {t: fa(a) + ' تا دوقلو روی هم چند نفرن؟', a: 2 * a}; },
+  v => { const a = lgR(1, 3 + v), b = lgR(1, 3 + v); return {t: fa(a) + ' تا سه‌چرخه و ' + fa(b) + ' تا موتور روی هم چند تا چرخ دارن؟', a: 3 * a + 2 * b}; },
+  v => { const a = lgR(2, 4 + v * 2); return {t: fa(a) + ' نفر روی هم چند تا انگشتِ دست دارن؟', a: 10 * a}; },
+  v => { const h = lgR(2, 4 + v), m = lgPick([10, 15, 30]); return {t: 'هر قسمتِ یه کارتون ' + fa(m) + ' دقیقه‌ست. ' + fa(h) + ' قسمت پشت سر هم چند دقیقه می‌شه؟', a: h * m}; },
+  v => { const a = lgR(3, 6 + v * 2), b = lgR(1, 2); return {t: 'روی سیم ' + fa(a) + ' تا گنجشک نشسته بود. ' + fa(b) + ' تا پریدن و ' + fa(b + 1) + ' تا اومدن. حالا چند تان؟', a: a + 1}; },
+  v => { const a = lgR(2, 4 + v), b = lgR(2, 5); return {t: 'توی هر جعبه ' + fa(b) + ' تا شیرینیه. ' + fa(a) + ' تا جعبه چند تا شیرینی داره؟', a: a * b}; },
+  v => { const a = lgR(2, 5 + v * 2); return {t: fa(a) + ' تا گربه روی هم چند تا گوش و دُم دارن؟', a: 3 * a}; }
+];
+function funQ(lv){ return lgPick(FUNQ)(Math.max(0, Math.min(2, lv | 0))); }
+
+/* جفت‌یابی تصاویر */
+const PAIR_SETS = {
+  'حیوانات': '🐶 🐱 🐭 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🦉 🦋 🐢 🐙 🐬 🦒 🐘 🐴',
+  'خوراکی': '🍎 🍌 🍉 🍇 🍓 🍒 🍍 🥝 🍕 🍔 🍟 🌭 🍩 🍪 🎂 🍦 🍫 🍿 🥕 🌽 🍋 🥐 🧀 🍗',
+  'وسایل': '🚗 🚕 🚌 🚓 🚑 🚒 🚜 🚲 ✈️ 🚀 🚁 ⛵ 🚂 🎈 🎁 ⚽ 🏀 🎸 🎺 📱 ⏰ 🔑 💡 ☂️',
+  'شکلک‌ها': '😀 😂 😍 😎 🤔 😴 😡 😱 🤩 😇 🤠 🤓 😜 🙄 😭 🤯 😷 🤖 👻 👽 🎃 🤡 🥶 🥳'
+};
+const PAIR_SIZES = [12, 16, 20, 24];
+const PCOL = ['#4FB3FF', '#FF6A55', '#5BE08A', '#F2C14E', '#C58BFF', '#FF9ED2', '#7FE3E0', '#FFA24F'];
+function pairDeck(n, theme){
+  let pool = []; Object.keys(PAIR_SETS).forEach(t => { if (!theme || theme === 'همه' || t === theme) pool = pool.concat(PAIR_SETS[t].split(' ')); });
+  const pick = shuffle(pool).slice(0, n / 2); return shuffle(pick.concat(pick));
+}
+
+/* طناب‌کشی: سؤال‌های متنوع‌تر و بدون تکرار */
+function tugQ(src, lv, used){
+  const U = used || [], any = lv == null || lv === 'all';
+  if (src === 'mix' || !src) src = lgPick(['quiz', 'quiz', 'tf', 'tf', 'emo', 'emo', 'odd', 'prov', 'scr', 'math']);
+  const take = (arr, key) => { let p = arr.filter(x => any || (x.lv ?? 1) === lv); if (!p.length) p = arr; const f = p.filter(x => !U.includes(key(x))), x = lgPick(f.length ? f : p); const k = key(x); if (!U.includes(k)){ U.push(k); if (U.length > 400) U.shift(); } return x; };
+  if (src === 'math'){ if (Math.random() < .65){ const q = funQ(any ? 0 : lv); return {k: 'fun', s: q.t, a: fa(q.a)}; } const m = mathQ(any ? 0 : Math.min(1, lv)); return {k: 'math', s: fa(m.e) + ' = ؟', a: fa(m.a)}; }
+  if (src === 'quiz'){ const q = take(QUIZ, x => x.q); return {k: 'quiz', s: q.q, o: shuffle(q.o), a: q.o[0]}; }
+  if (src === 'tf'){ const q = take(TFQ, x => x.s); return {k: 'tf', s: 'درست یا غلط؟ ' + q.s, a: (q.a ? 'درست' : 'غلط') + (q.x ? ' — ' + q.x : '')}; }
+  if (src === 'emo'){ const q = take(EMOJIS, x => x.a); return {k: 'emo', s: q.e.join(' '), a: q.a}; }
+  if (src === 'odd'){ const q = take(ODDQ, x => x.i.join('،')); return {k: 'odd', s: 'کدوم به بقیه نمی‌خوره؟', o: shuffle(q.i), a: q.i[q.o] + (q.w ? ' — ' + q.w : '')}; }
+  if (src === 'prov'){ const q = take(PROVS.filter(p => p.t.split(' ').length >= 4), x => x.t), w = q.t.split(' '), h = Math.ceil(w.length / 2); return {k: 'prov', s: 'ادامه‌ش چیه؟ «' + w.slice(0, h).join(' ') + ' …»', a: w.slice(h).join(' ')}; }
+  const pool = []; Object.keys(WORDS).forEach(c => WORDS[c].forEach(w => { const n = chars(w).length; if (n >= 4 && n <= 7 && (any || wordLv(w) === lv)) pool.push({w, lv: wordLv(w)}); }));
+  const w = chars(take(pool.length ? pool : [{w: 'بادکنک'}], x => norm(x.w)).w); let l = shuffle(w); for (let i = 0; i < 5 && l.join('') === w.join(''); i++) l = shuffle(w);
+  return {k: 'scr', s: l.join(' '), a: w.join('')};
+}
+function teamDeck(cat, lv, used){
+  const pool = [], any = lv == null || lv === 'all';
+  Object.keys(WORDSX).forEach(c => { if (cat && cat !== 'همه' && c !== cat) return; WORDSX[c].forEach(w => { const n = chars(w).length; if (n >= 3 && n <= 24 && (any || wordLv(w) === lv)) pool.push(w); }); });
+  const fr = pool.filter(w => !(used || []).includes(chars(w).join('')));
+  return shuffle(fr.length >= 15 ? fr : pool).slice(0, 80);
+}
+
 
 /* حرف خالی = '' ؛ علامت‌ها: c درست، p جابجا، a نیست، e خالی */
 function evaluate(g, s){
@@ -1013,6 +1216,8 @@ function clean(d){
     mus: d.mus && typeof d.mus === 'object' ? { i: Math.max(-1, Math.min(FX.length - 1, parseInt(d.mus.i, 10))), k: Number(d.mus.k) || 0 } : null,
     bg: d.bg && typeof d.bg === 'object' ? { i: Math.max(-1, Math.min(BG.length - 1, parseInt(d.bg.i, 10))), k: Number(d.bg.k) || 0 } : null,
     ping: d.ping && typeof d.ping === 'object' ? { c: +d.ping.c || 0, p: +d.ping.p || 0, n: +d.ping.n || 1, k: Number(d.ping.k) || 0 } : null,
+    cd: d.cd && typeof d.cd === 'object' ? { k: Number(d.cd.k) || 0, s: d.cd.s ? 1 : 0 } : null,
+    sfx: d.sfx === 0 ? 0 : 1,
     vol: Math.max(0, Math.min(1, Number(d.vol ?? .7))),
     bgv: Math.max(0, Math.min(1, Number(d.bgv ?? .4))),
     mode: MODES.some(m => m.id === d.mode) ? d.mode : 'word',
